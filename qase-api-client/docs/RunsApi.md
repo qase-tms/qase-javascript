@@ -14,9 +14,9 @@ All URIs are relative to *https://api.qase.io/v1*
 |[**updateRunPublicity**](#updaterunpublicity) | **PATCH** /run/{code}/{id}/public | Update publicity of a specific run|
 
 # **completeRun**
-> BaseResponse completeRun()
+> RunCompleteResponse completeRun()
 
-This method allows to complete a specific run. 
+This method allows to complete a specific run.  `result.completion` is `pending_complete` while bulk results for the run are still in the queue: the run completes after the last of them. Otherwise it is the status of the finished run (`passed`, `failed`, `aborted`), the same value as `status_text` of the run. 
 
 ### Example
 
@@ -48,7 +48,7 @@ const { status, data } = await apiInstance.completeRun(
 
 ### Return type
 
-**BaseResponse**
+**RunCompleteResponse**
 
 ### Authorization
 

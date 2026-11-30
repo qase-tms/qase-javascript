@@ -68,7 +68,7 @@ const { status, data } = await apiInstance.createSharedParameter(
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **deleteSharedParameter**
-> UuidResponse1 deleteSharedParameter()
+> UuidResponse deleteSharedParameter()
 
 Delete shared parameter along with all its usages in test cases and reviews.
 
@@ -99,7 +99,7 @@ const { status, data } = await apiInstance.deleteSharedParameter(
 
 ### Return type
 
-**UuidResponse1**
+**UuidResponse**
 
 ### Authorization
 
@@ -246,7 +246,7 @@ const { status, data } = await apiInstance.getSharedParameters(
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **updateSharedParameter**
-> UuidResponse1 updateSharedParameter(sharedParameterUpdate)
+> UuidResponse updateSharedParameter(sharedParameterUpdate)
 
 
 ### Example
@@ -280,7 +280,7 @@ const { status, data } = await apiInstance.updateSharedParameter(
 
 ### Return type
 
-**UuidResponse1**
+**UuidResponse**
 
 ### Authorization
 

@@ -29,8 +29,6 @@ import { SharedParameterResponse } from '../model';
 import { SharedParameterUpdate } from '../model';
 // @ts-ignore
 import { UuidResponse } from '../model';
-// @ts-ignore
-import { UuidResponse1 } from '../model';
 /**
  * SharedParametersApi - axios parameter creator
  * @export
@@ -279,7 +277,7 @@ export const SharedParametersApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async deleteSharedParameter(id: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UuidResponse1>> {
+        async deleteSharedParameter(id: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UuidResponse>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.deleteSharedParameter(id, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
@@ -317,7 +315,7 @@ export const SharedParametersApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async updateSharedParameter(id: string, sharedParameterUpdate: SharedParameterUpdate, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UuidResponse1>> {
+        async updateSharedParameter(id: string, sharedParameterUpdate: SharedParameterUpdate, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UuidResponse>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.updateSharedParameter(id, sharedParameterUpdate, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
@@ -348,7 +346,7 @@ export const SharedParametersApiFactory = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        deleteSharedParameter(id: string, options?: any): AxiosPromise<UuidResponse1> {
+        deleteSharedParameter(id: string, options?: any): AxiosPromise<UuidResponse> {
             return localVarFp.deleteSharedParameter(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -383,7 +381,7 @@ export const SharedParametersApiFactory = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateSharedParameter(id: string, sharedParameterUpdate: SharedParameterUpdate, options?: any): AxiosPromise<UuidResponse1> {
+        updateSharedParameter(id: string, sharedParameterUpdate: SharedParameterUpdate, options?: any): AxiosPromise<UuidResponse> {
             return localVarFp.updateSharedParameter(id, sharedParameterUpdate, options).then((request) => request(axios, basePath));
         },
     };

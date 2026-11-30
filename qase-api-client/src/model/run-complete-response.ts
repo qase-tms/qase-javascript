@@ -13,13 +13,13 @@
  */
 
 import { BaseResponse } from './base-response';
-import { UuidResponseAllOf } from './uuid-response-all-of';
-import { UuidResponseAllOfResult } from './uuid-response-all-of-result';
+import { RunCompleteResponseAllOf } from './run-complete-response-all-of';
+import { RunCompleteResponseAllOfResult } from './run-complete-response-all-of-result';
 
 /**
- * @type UuidResponse1
+ * @type RunCompleteResponse
  * @export
  */
-export type UuidResponse1 = BaseResponse & UuidResponseAllOf;
+export type RunCompleteResponse = BaseResponse & RunCompleteResponseAllOf;
 
 

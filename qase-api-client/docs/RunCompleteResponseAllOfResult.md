@@ -1,21 +1,19 @@
-# UuidResponse1
+# RunCompleteResponseAllOfResult
 
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**status** | **boolean** |  | [optional] [default to undefined]
-**result** | [**UuidResponseAllOfResult**](UuidResponseAllOfResult.md) |  | [optional] [default to undefined]
+**completion** | **string** |  | [optional] [default to undefined]
 
 ## Example
 
 ```typescript
-import { UuidResponse1 } from 'qase-api-client';
+import { RunCompleteResponseAllOfResult } from 'qase-api-client';
 
-const instance: UuidResponse1 = {
-    status,
-    result,
+const instance: RunCompleteResponseAllOfResult = {
+    completion,
 };
 ```
 
