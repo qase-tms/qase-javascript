@@ -24,6 +24,8 @@ import { BaseResponse } from '../model';
 // @ts-ignore
 import { IdResponse } from '../model';
 // @ts-ignore
+import { RunCompleteResponse } from '../model';
+// @ts-ignore
 import { RunCreate } from '../model';
 // @ts-ignore
 import { RunExternalIssues } from '../model';
@@ -44,7 +46,7 @@ import { Runupdate } from '../model';
 export const RunsApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * This method allows to complete a specific run. 
+         * This method allows to complete a specific run.  `result.completion` is `pending_complete` while bulk results for the run are still in the queue: the run completes after the last of them. Otherwise it is the status of the finished run (`passed`, `failed`, `aborted`), the same value as `status_text` of the run. 
          * @summary Complete a specific run
          * @param {string} code Code of project, where to search entities.
          * @param {number} id Identifier.
@@ -444,14 +446,14 @@ export const RunsApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = RunsApiAxiosParamCreator(configuration)
     return {
         /**
-         * This method allows to complete a specific run. 
+         * This method allows to complete a specific run.  `result.completion` is `pending_complete` while bulk results for the run are still in the queue: the run completes after the last of them. Otherwise it is the status of the finished run (`passed`, `failed`, `aborted`), the same value as `status_text` of the run. 
          * @summary Complete a specific run
          * @param {string} code Code of project, where to search entities.
          * @param {number} id Identifier.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async completeRun(code: string, id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<BaseResponse>> {
+        async completeRun(code: string, id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RunCompleteResponse>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.completeRun(code, id, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
@@ -561,14 +563,14 @@ export const RunsApiFactory = function (configuration?: Configuration, basePath?
     const localVarFp = RunsApiFp(configuration)
     return {
         /**
-         * This method allows to complete a specific run. 
+         * This method allows to complete a specific run.  `result.completion` is `pending_complete` while bulk results for the run are still in the queue: the run completes after the last of them. Otherwise it is the status of the finished run (`passed`, `failed`, `aborted`), the same value as `status_text` of the run. 
          * @summary Complete a specific run
          * @param {string} code Code of project, where to search entities.
          * @param {number} id Identifier.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        completeRun(code: string, id: number, options?: any): AxiosPromise<BaseResponse> {
+        completeRun(code: string, id: number, options?: any): AxiosPromise<RunCompleteResponse> {
             return localVarFp.completeRun(code, id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -670,7 +672,7 @@ export const RunsApiFactory = function (configuration?: Configuration, basePath?
  */
 export class RunsApi extends BaseAPI {
     /**
-     * This method allows to complete a specific run. 
+     * This method allows to complete a specific run.  `result.completion` is `pending_complete` while bulk results for the run are still in the queue: the run completes after the last of them. Otherwise it is the status of the finished run (`passed`, `failed`, `aborted`), the same value as `status_text` of the run. 
      * @summary Complete a specific run
      * @param {string} code Code of project, where to search entities.
      * @param {number} id Identifier.
