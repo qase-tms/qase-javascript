@@ -1,0 +1,41 @@
+qase-api-client/docs/RunCompleteResponse.md
+  s_69e611107e341c::t_c606044bd8fc03 1,9,14,16
+qase-api-client/docs/RunCompleteResponseAllOf.md
+  s_69e611107e341c::t_a9ae03648b49d5 1-20
+qase-api-client/docs/RunCompleteResponseAllOfResult.md
+  s_69e611107e341c::t_874bda63dbaf84 1-20
+qase-api-client/docs/RunsApi.md
+  s_69e611107e341c::t_8eb0643af8bb86 17,19,51
+qase-api-client/docs/SharedParametersApi.md
+  s_69e611107e341c::t_8f25c2272161fa 71,102,249,283
+qase-api-client/package.json
+  s_69e611107e341c::t_664b96a5bd4337 3
+qase-api-client/src/api/runs-api.ts
+  s_69e611107e341c::t_f48f2aecb13b47 27-28,49,449,456,566,573,675
+qase-api-client/src/api/shared-parameters-api.ts
+  s_69e611107e341c::t_16cf9652a4d8df 280,318,349,384
+qase-api-client/src/model/index.ts
+  s_69e611107e341c::t_5fe89553a82af5 145-147
+qase-api-client/src/model/run-complete-response-all-of-result.ts
+  s_69e611107e341c::t_d8f464a37f107b 1-41
+qase-api-client/src/model/run-complete-response-all-of.ts
+  s_69e611107e341c::t_d1ac4db906e95d 1-30
+qase-api-client/src/model/run-complete-response.ts
+  s_69e611107e341c::t_4884c07e197498 16-17,20,23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "74878fb5a1124ae0a0362f7b1f3a59b25310037b",
+  "prompts": {},
+  "sessions": {
+    "s_69e611107e341c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "684901a6-9097-4079-8bdc-034987089df7",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Dmitrii Gridnev <dgridnev@qase.io>"
+    }
+  }
+}
