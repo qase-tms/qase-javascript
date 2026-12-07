@@ -1,0 +1,19 @@
+expected/vitest-examples.yaml
+  s_d11ee9a46a176a::t_fcef7d78ea6596 74-76,173-175,328-330
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fb3bd7e28e5c2d0a5c688ec74c1e8308e16ad29d",
+  "prompts": {},
+  "sessions": {
+    "s_d11ee9a46a176a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1daa5ead-993c-404b-8480-9b99e168f166",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Dmitrii Gridnev <dgridnev@qase.io>"
+    }
+  }
+}
