@@ -80,7 +80,7 @@ export class MetadataApplier {
   addTags({ tags }: AddTagsEventArgs): void {
     const cur = this.storage.getCurrentTest();
     if (!cur) return;
-    cur.tags = [...cur.tags, ...tags];
+    cur.tags = [...new Set([...cur.tags, ...tags])];
   }
 
   addAttachment({ name, type, content, paths }: AddAttachmentEventArgs): void {

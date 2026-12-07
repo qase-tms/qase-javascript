@@ -29,6 +29,9 @@ jest.mock('qase-javascript-commons', () => ({
     load: jest.fn(() => ({})),
   })),
   getPackageVersion: jest.fn(() => '5.3.5'),
+  TestStepType: jest.requireActual<typeof import('qase-javascript-commons')>('qase-javascript-commons').TestStepType,
+  StepType: { TEXT: 'text' },
+  StepStatusEnum: { passed: 'passed', failed: 'failed', skipped: 'skipped' },
 }));
 
 jest.mock('semver', () => ({

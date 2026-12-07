@@ -36,14 +36,24 @@ const itemDef = (name: string, test: string[] = [], prerequest: string[] = []) =
 const runItem = (
   emitter: EventEmitter,
   item: Item,
-  opts: { iteration?: number; skipRequest?: boolean; requestError?: Error; scriptError?: Error; assertionError?: Error } = {},
+  opts: {
+    iteration?: number;
+    skipRequest?: boolean;
+    requestError?: Error;
+    scriptError?: Error;
+    assertionError?: Error;
+    assertions?: { name: string; error?: Error; skipped?: boolean }[];
+  } = {},
 ) => {
   const cursor = { iteration: opts.iteration ?? 0 };
   emitter.emit('beforeItem', null, { item, cursor });
   if (opts.scriptError) emitter.emit('script', opts.scriptError, { item, cursor });
   if (!opts.skipRequest) {
     emitter.emit('request', opts.requestError ?? null, { item, cursor });
-    if (opts.assertionError) emitter.emit('assertion', opts.assertionError, { item, cursor });
+    if (opts.assertionError) emitter.emit('assertion', opts.assertionError, { item, cursor, assertion: 'check' });
+    for (const a of opts.assertions ?? []) {
+      emitter.emit('assertion', a.error ?? null, { item, cursor, assertion: a.name, skipped: a.skipped ?? false });
+    }
   }
   emitter.emit('item', null, { item, cursor });
 };
@@ -97,6 +107,32 @@ describe('NewmanQaseReporter result status and identity', () => {
     const err: any = { name: 'AssertionError', message: 'expected 200 to be 404', stack: 'AssertionError: expected 200 to be 404' };
     runItem(emitter, item, { assertionError: err });
     expect(lastResult().execution.status).toBe('failed');
+  });
+
+  it('reports each pm.test() of a request as a step of its one result', () => {
+    const item = collectionWith(itemDef('steps')).items.idx(0) as Item;
+    const err: any = { name: 'AssertionError', message: 'expected 200 to be 404', stack: 'AssertionError' };
+    runItem(emitter, item, {
+      assertions: [
+        { name: 'Status code is 200' },
+        { name: 'Body has id', error: err },
+        { name: 'Not ready yet', skipped: true },
+      ],
+    });
+    expect(upstream.addTestResult).toHaveBeenCalledTimes(1);
+    const steps = lastResult().steps;
+    expect(steps.map((st: any) => [st.data.action, st.execution.status])).toEqual([
+      ['Status code is 200', 'passed'],
+      ['Body has id', 'failed'],
+      ['Not ready yet', 'skipped'],
+    ]);
+    expect(lastResult().execution.status).toBe('failed');
+  });
+
+  it('sends a request without pm.test() with no steps', () => {
+    const item = collectionWith(itemDef('no tests')).items.idx(0) as Item;
+    runItem(emitter, item);
+    expect(lastResult().steps).toEqual([]);
   });
 
   it('accepts space separated ids in `// qase: 4 5 6`', () => {

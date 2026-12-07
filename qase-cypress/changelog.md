@@ -1,3 +1,9 @@
+# cypress-qase-reporter@3.10.0
+
+## Added
+
+- With Cucumber, plain tags above `Scenario:` such as `@smoke` are sent as Qase tags without the leading `@`, together with tags from `cy.task('qaseTags')`. The reporter's own tags (`@QaseID(…)`, `@qaseid.PROJ(…)` and the other `@Qase…` tags) are not sent. Requires `qase-javascript-commons` 2.10.0.
+
 # cypress-qase-reporter@3.9.0
 
 ## Changed

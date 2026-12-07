@@ -382,3 +382,30 @@ describe('ResultBuilder.build', () => {
     expect(result.muted).toBe(false);
   });
 });
+
+describe('ResultBuilder native tags', () => {
+  it('sends Vitest tags as Qase tags', () => {
+    const result = ResultBuilder.build({
+      testCase: mkTestCase({ tags: ['smoke', '@e2e'] }),
+      metadata: undefined,
+      profilerSteps: [],
+    });
+    expect(result.tags).toEqual(['smoke', 'e2e']);
+  });
+
+  it('merges Vitest tags with qase.tags() and drops repeats', () => {
+    const meta = emptyMeta();
+    meta.tags = ['api', 'smoke'];
+    const result = ResultBuilder.build({
+      testCase: mkTestCase({ tags: ['smoke', 'unit'] }),
+      metadata: meta,
+      profilerSteps: [],
+    });
+    expect(result.tags).toEqual(['api', 'smoke', 'unit']);
+  });
+
+  it('works with Vitest versions that have no TestCase.tags', () => {
+    const result = ResultBuilder.build({ testCase: mkTestCase(), metadata: undefined, profilerSteps: [] });
+    expect(result.tags).toEqual([]);
+  });
+});

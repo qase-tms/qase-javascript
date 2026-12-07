@@ -8,6 +8,8 @@ export interface StepGherkinData {
   keyword: string;
   name: string;
   line: number;
+  /** The step's DataTable or DocString, as text. */
+  data?: string | null;
 }
 
 export interface StepRequestData {

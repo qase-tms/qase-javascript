@@ -1,6 +1,9 @@
 /* eslint-disable */
 import { describe, expect, it, beforeEach } from '@jest/globals';
 import type { Suite, Test } from 'mocha';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
 import {
   StepStatusEnum,
   TestStatusEnum,
@@ -139,6 +142,24 @@ describe('ResultBuilder.build', () => {
     });
     const r = builder.build(args)!;
     expect(r.steps.find((s: any) => s.id === 'c1')).toBeDefined();
+  });
+
+  it('sends the scenario\'s plain Gherkin tags as Qase tags', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qase-cypress-'));
+    const feature = path.join(dir, 'login.feature');
+    fs.writeFileSync(feature, 'Feature: Login\n\n  @smoke @QaseID=5\n  @wip\n  Scenario: login\n    Given x\n');
+    const args = defaultArgs({
+      test: makeTest({ title: 'login', state: 'passed', suiteTitlePath: ['Login', 'login'], file: feature }),
+      isCucumber: true,
+      metadata: {
+        ...emptyMetadata(),
+        tags: ['api', 'smoke'],
+        cucumberSteps: [{ id: 'c1', name: 'Given x', timestamp: 50 } as any],
+      },
+    });
+    const r = builder.build(args)!;
+    fs.rmSync(dir, { recursive: true, force: true });
+    expect(r.tags).toEqual(['api', 'smoke', 'wip']);
   });
 
   it('maps test.state via determineTestStatus', () => {

@@ -1,3 +1,13 @@
+# newman-reporter-qase@2.5.0
+
+## Added
+
+- Each `pm.test()` of a request is reported as a step of the request's result, with its status: passed, failed, or skipped for `pm.test.skip()`. Results had no steps.
+
+## Fixed
+
+- The documentation said that each `pm.test()` is reported as a separate result. A request is reported as one result; the documentation now describes this, with `pm.test()` calls as its steps.
+
 # newman-reporter-qase@2.4.1
 
 ## Fixed

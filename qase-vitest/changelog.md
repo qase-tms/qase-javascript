@@ -1,3 +1,9 @@
+# vitest-qase-reporter@1.8.0
+
+## Added
+
+- Native Vitest tags (`test('…', { tags: ['smoke'] }, …)`, Vitest 4.1+) are sent as Qase tags, together with tags from `qase.tags()`. Repeated tags are sent once. Requires `qase-javascript-commons` 2.10.0.
+
 # vitest-qase-reporter@1.7.0
 
 ## Fixed

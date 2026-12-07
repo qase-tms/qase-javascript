@@ -75,6 +75,19 @@ describe('TagParser', () => {
     expect(md.parameters).toEqual({});
     expect(md.group_params).toEqual({});
     expect(md.suite).toBeNull();
-    expect(md.tags).toEqual([]);
+    expect(md.tags).toEqual(['regular-tag-not-qase']);
+  });
+
+  it('sends plain Gherkin tags as Qase tags, without the reporter\'s control tags', () => {
+    const md = TagParser.parse([
+      tag('@smoke'),
+      tag('@QaseID=1'),
+      tag('@Q-2'),
+      tag('@qaseid.PROJ(3)'),
+      tag('@QaseTags=api,smoke'),
+      tag('@QaseMuted'),
+      tag('@wip'),
+    ]);
+    expect(md.tags).toEqual(['smoke', 'wip', 'api']);
   });
 });

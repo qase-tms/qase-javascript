@@ -151,6 +151,17 @@ Feature: User Authentication
 
 Assign tags to scenarios. Tags help categorize and filter tests in Qase.
 
+Plain Gherkin tags are sent as Qase tags without the leading `@`, including tags inherited from the feature. The reporter's own tags (`@QaseID=`, `@Q-1`, `@QaseTitle=`, `@QaseIgnore` and the other `@Qase…` tags) are not:
+
+```gherkin
+@smoke @QaseID=1
+Scenario: Login test
+  # Reported with the tag "smoke"
+  Given I am on the login page
+```
+
+To add tags that are not written as Gherkin tags, use `@QaseTags`:
+
 ```gherkin
 @QaseID=1
 @QaseTags=smoke,regression

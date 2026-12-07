@@ -1,3 +1,9 @@
+# playwright-qase-reporter@2.9.0
+
+## Added
+
+- Native Playwright tags (`test('…', { tag: '@smoke' }, …)`, Playwright 1.42+) are sent as Qase tags without the leading `@`, together with tags from `qase.tags()`. Repeated tags are sent once. Requires `qase-javascript-commons` 2.10.0.
+
 # playwright-qase-reporter@2.8.1
 
 ## Fixed

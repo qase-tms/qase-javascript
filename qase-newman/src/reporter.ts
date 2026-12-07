@@ -1,4 +1,5 @@
 import { EventEmitter } from 'events';
+import { randomUUID } from 'crypto';
 
 import { configSchema } from './configSchema';
 import semver from 'semver';
@@ -15,6 +16,10 @@ import {
   generateSignature,
   determineTestStatus,
   TestStatusEnum,
+  TestStepType,
+  StepType,
+  StepTextData,
+  StepStatusEnum,
 } from 'qase-javascript-commons';
 
 import { MetadataExtractor } from './modules/metadataExtractor';
@@ -22,6 +27,12 @@ import { IterationDataParser } from './modules/iterationDataParser';
 import { ResultBuilder } from './modules/resultBuilder';
 
 export type NewmanQaseOptionsType = ConfigType;
+
+// What newman passes with the `assertion` event; @types/newman does not describe it.
+interface NewmanAssertionExecution extends NewmanRunExecution {
+  assertion?: string;
+  skipped?: boolean;
+}
 
 /**
  * @class NewmanQaseReporter
@@ -85,7 +96,8 @@ export class NewmanQaseReporter {
       this.requestedItems.delete(item.id);
     });
 
-    runner.on('assertion', (err: Error | undefined, exec: NewmanRunExecution) => {
+    runner.on('assertion', (err: Error | undefined, exec: NewmanAssertionExecution) => {
+      this.addAssertionStep(exec, err);
       if (err) this.applyError(exec.item.id, err);
     });
 
@@ -146,6 +158,23 @@ export class NewmanQaseReporter {
     runner.on('done', () => {
       this.preventExit();
     });
+  }
+
+  // Each pm.test() of a request becomes one step of that request's result.
+  private addAssertionStep(exec: NewmanAssertionExecution, err: Error | undefined) {
+    const pending = this.pendingResultMap.get(exec.item.id);
+    if (!pending) return;
+    const step = new TestStepType(StepType.TEXT);
+    step.id = randomUUID();
+    (step.data as StepTextData).action = exec.assertion ?? 'Unnamed assertion';
+    step.execution.status = exec.skipped
+      ? StepStatusEnum.skipped
+      : err ? StepStatusEnum.failed : StepStatusEnum.passed;
+    const now = Date.now() / 1000;
+    step.execution.start_time = now;
+    step.execution.end_time = now;
+    step.execution.duration = 0;
+    pending.steps.push(step);
   }
 
   // The first error decides the status; later ones are added to the message.

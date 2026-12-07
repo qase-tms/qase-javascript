@@ -1,3 +1,9 @@
+# wdio-qase-reporter@1.9.0
+
+## Added
+
+- With `useCucumber`, plain Gherkin tags such as `@smoke` are sent as Qase tags without the leading `@`. The reporter's own tags (`@QaseID=`, `@Q-1`, `@Title=`, `@Suite=`, `@Tags=` and the other `@Qase…` tags) are not sent. A tag set twice, for example with `@smoke` and `@Tags=smoke`, is sent once. Requires `qase-javascript-commons` 2.10.0.
+
 # wdio-qase-reporter@1.8.2
 
 ## Fixed

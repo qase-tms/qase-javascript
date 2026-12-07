@@ -358,3 +358,25 @@ describe('ResultBuilder test.fail() expected failures', () => {
     expect(r.execution.status).toBe('failed');
   });
 });
+
+describe('ResultBuilder native tags', () => {
+  const builder = new ResultBuilder(new StepConverter(new StepIndex()));
+
+  it('sends Playwright tags as Qase tags without the leading @', () => {
+    const test = { ...makeTest('tagged'), tags: ['@smoke', '@regression'] } as unknown as TestCase;
+    const result = builder.build(defaultArgs({ test }))!;
+    expect(result.tags).toEqual(['smoke', 'regression']);
+  });
+
+  it('merges Playwright tags with qase.tags() and drops repeats', () => {
+    const test = { ...makeTest('tagged'), tags: ['@smoke', '@e2e'] } as unknown as TestCase;
+    const metadata = { ...emptyMetadata(), tags: ['api', 'smoke'] };
+    const result = builder.build(defaultArgs({ test, metadata }))!;
+    expect(result.tags).toEqual(['api', 'smoke', 'e2e']);
+  });
+
+  it('works with Playwright versions that have no TestCase.tags', () => {
+    const result = builder.build(defaultArgs())!;
+    expect(result.tags).toEqual([]);
+  });
+});

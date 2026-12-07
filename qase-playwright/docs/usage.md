@@ -192,6 +192,17 @@ test('Login test', async ({ page }) => {
 
 Assign tags to test cases. Tags help categorize and filter tests in Qase.
 
+Native Playwright tags (Playwright 1.42+) are sent as Qase tags without the leading `@`, together with tags from `qase.tags()`:
+
+```typescript
+test('Login test', { tag: ['@smoke', '@auth'] }, async ({ page }) => {
+  // Reported with the tags "smoke" and "auth"
+  await page.goto('https://example.com/login');
+});
+```
+
+You can also set tags with `qase.tags()`:
+
 ```typescript
 test(qase(1, 'Login test'), async ({ page }) => {
   qase.tags('smoke', 'regression');

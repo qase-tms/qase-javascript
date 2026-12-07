@@ -95,7 +95,7 @@ export class ReportSerializer implements ReportSerializerInterface {
       return {
         action: gherkinAction(gherkinData.keyword, gherkinData.name),
         expected_result: null,
-        input_data: null,
+        input_data: gherkinData.data ?? null,
       };
     }
 

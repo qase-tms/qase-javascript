@@ -1,5 +1,5 @@
 import { PickleTag } from '@cucumber/messages';
-import { parseProjectMappingFromTags } from 'qase-javascript-commons';
+import { gherkinTagsToQaseTags, normalizeTags, parseProjectMappingFromTags } from 'qase-javascript-commons';
 import { filterPositiveIds } from 'qase-javascript-commons/internal';
 import { TestMetadata } from '../models';
 
@@ -29,7 +29,7 @@ export class TagParser {
       parameters: {},
       group_params: {},
       suite: null,
-      tags: [],
+      tags: gherkinTagsToQaseTags(tagNames),
     };
 
     for (const tag of tags) {
@@ -108,6 +108,7 @@ export class TagParser {
       }
     }
 
+    metadata.tags = normalizeTags(metadata.tags);
     return metadata;
   }
 

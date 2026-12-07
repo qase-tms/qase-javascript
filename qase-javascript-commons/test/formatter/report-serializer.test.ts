@@ -149,6 +149,13 @@ describe('ReportSerializer.serializeStep', () => {
     expect(data.input_data).toBeNull();
   });
 
+  it('sends a Gherkin step\'s DataTable or DocString as input_data', () => {
+    const step = gherkinStep('s1', 'Given', 'users');
+    (step.data as any).data = '| name |\n| Ann |';
+    const data = s.serializeStep(step).data as any;
+    expect(data.input_data).toBe('| name |\n| Ann |');
+  });
+
   it('serializes nested steps recursively', () => {
     const child = textStep('c1', 'inner');
     const parent = textStep('p1', 'outer');

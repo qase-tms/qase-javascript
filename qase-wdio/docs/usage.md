@@ -226,6 +226,17 @@ Alternative using fields:
 qase.fields({ tags: 'smoke,regression' });
 ```
 
+### Cucumber
+
+Plain Gherkin tags are sent as Qase tags without the leading `@`. The reporter's own tags (`@QaseID=`, `@Q-1`, `@Title=`, `@Suite=`, `@Tags=` and the other `@Qase…` tags) are not:
+
+```gherkin
+@smoke @QaseID=1
+Scenario: Login test
+  # Reported with the tag "smoke"
+  Given I am on the login page
+```
+
 ---
 
 ## Ignoring Tests
