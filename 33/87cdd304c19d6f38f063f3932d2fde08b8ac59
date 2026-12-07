@@ -1,0 +1,209 @@
+qase-vitest/package.json
+  s_d11ee9a46a176a::t_641ae94d636bbf 3,53
+qase-wdio/package.json
+  s_d11ee9a46a176a::t_641ae94d636bbf 3,37
+qase-testcafe/src/reporter.ts
+  s_d11ee9a46a176a::t_2428f0049be10f 33,36,103-106,137,181,205-206
+qase-testcafe/src/qase.ts
+  s_d11ee9a46a176a::t_350a54aa73e33d 2
+  s_d11ee9a46a176a::t_2428f0049be10f 165-179,184-185,190,194,201-203
+  s_d11ee9a46a176a::t_249b097f6917a4 164
+qase-javascript-commons/package.json
+  s_d11ee9a46a176a::t_641ae94d636bbf 3
+qase-cypress/src/mocha.ts
+  s_d11ee9a46a176a::t_80223195d63c07 181-194
+  s_d11ee9a46a176a::t_84d7dff01e2e3b 180
+qase-playwright/changelog.md
+  s_d11ee9a46a176a::t_641ae94d636bbf 1-6
+qase-javascript-commons/src/env/env-to-config.ts
+  s_d11ee9a46a176a::t_32f798405f3cda 30
+qase-javascript-commons/src/qase.ts
+  s_d11ee9a46a176a::t_32f798405f3cda 45-47,70,84,334-336
+  s_d11ee9a46a176a::t_61cee4139cc63d 337
+qase-wdio/test/flaky.test.ts
+  s_d11ee9a46a176a::t_818bdfea252033 24
+  s_d11ee9a46a176a::t_00d6315fbd2e39 1-23,25-42
+qase-wdio/src/wdio.ts
+  s_d11ee9a46a176a::t_2778772a2dcde2 2
+  s_d11ee9a46a176a::t_066c28fe9742d9 258-259,265,270,273-278
+qase-testcafe/package.json
+  s_d11ee9a46a176a::t_641ae94d636bbf 3,47
+qase-javascript-commons/src/config/config-validation-schema.ts
+  s_d11ee9a46a176a::t_32f798405f3cda 59-62
+qase-cucumberjs/test/reporter.test.ts
+  s_d11ee9a46a176a::t_62b1febbb8ffe2 20
+qase-javascript-commons/README.md
+  s_d11ee9a46a176a::t_940d213fb6665d 46,106,252-267
+  s_d11ee9a46a176a::t_ae176235a99cb3 268
+qase-cypress/src/result-builder.ts
+  s_d11ee9a46a176a::t_e87971b5d13442 16,41-42,193-194,196-198
+  s_d11ee9a46a176a::t_8e52a5d325e122 195
+  s_d11ee9a46a176a::t_25e493de5bcb9b 199
+qase-wdio/docs/STEPS.md
+  s_d11ee9a46a176a::t_25455be75f8002 79-92
+qase-cypress/test/result-builder.test.ts
+  s_d11ee9a46a176a::t_1c20493ba47183 174-181
+qase-playwright/src/reporter.ts
+  s_d11ee9a46a176a::t_c0d0548492d055 106-109
+qase-jest/src/reporter.ts
+  s_d11ee9a46a176a::t_ec424cc97b9c74 188
+qase-wdio/src/reporter.ts
+  s_d11ee9a46a176a::t_538a46428de16d 13
+  s_d11ee9a46a176a::t_6f527debf9e1af 243,249-252
+  s_d11ee9a46a176a::t_9eec64d2eebf9b 253-254
+qase-cypress/src/reporter.ts
+  s_d11ee9a46a176a::t_e87971b5d13442 187
+qase-vitest/changelog.md
+  s_d11ee9a46a176a::t_641ae94d636bbf 1-8
+qase-cucumberjs/package.json
+  s_d11ee9a46a176a::t_641ae94d636bbf 3,44
+qase-vitest/docs/ATTACHMENTS.md
+  s_d11ee9a46a176a::t_a78c0cf5dcd2b3 16,117
+qase-playwright/test/reporter-config.test.ts
+  s_d11ee9a46a176a::t_2caca2fdf56685 14
+qase-jest/test/reporter.test.ts
+  s_d11ee9a46a176a::t_7a81670ed1b656 13
+qase-javascript-commons/src/options/options-type.ts
+  s_d11ee9a46a176a::t_32f798405f3cda 36
+qase-cypress/changelog.md
+  s_d11ee9a46a176a::t_641ae94d636bbf 1-7
+qase-mocha/src/reporter.ts
+  s_d11ee9a46a176a::t_21f0c9e76fa15b 240
+qase-testcafe/test/reporter.test.ts
+  s_d11ee9a46a176a::t_335ed97946b20b 13
+  s_d11ee9a46a176a::t_1887909b844b0a 114-123
+qase-wdio/test/wdio.test.ts
+  s_d11ee9a46a176a::t_d6fce58168ae4f 71,80
+  s_d11ee9a46a176a::t_1a6d18450e3f98 61-70,72-79,81-84
+qase-testcafe/test/qase.test.ts
+  s_d11ee9a46a176a::t_bb52e23cf84560 1
+  s_d11ee9a46a176a::t_d5a6fae4c1eb55 61-82
+qase-vitest/test/metadataAccumulator.test.ts
+  s_d11ee9a46a176a::t_ab625d035d106f 149-163
+qase-mocha/src/modules/resultBuilder.ts
+  s_d11ee9a46a176a::t_21f0c9e76fa15b 29-30,33-39,97-101,105
+qase-testcafe/test/resultBuilder.test.ts
+  s_d11ee9a46a176a::t_d5a6fae4c1eb55 158-170
+qase-cypress/test/reporter.test.ts
+  s_d11ee9a46a176a::t_1c20493ba47183 12
+qase-testcafe/changelog.md
+  s_d11ee9a46a176a::t_641ae94d636bbf 1-8
+qase-javascript-commons/src/env/env-validation-schema.ts
+  s_d11ee9a46a176a::t_32f798405f3cda 48-51
+qase-mocha/package.json
+  s_d11ee9a46a176a::t_641ae94d636bbf 3,47
+qase-javascript-commons/test/utils/flaky.test.ts
+  s_d11ee9a46a176a::t_56559ff1dbfc7e 1-12
+qase-jest/test/resultBuilder.test.ts
+  s_d11ee9a46a176a::t_7a81670ed1b656 136-150
+qase-vitest/docs/usage.md
+  s_d11ee9a46a176a::t_a78c0cf5dcd2b3 195-204
+qase-cypress/package.json
+  s_d11ee9a46a176a::t_641ae94d636bbf 3,61
+qase-javascript-commons/src/index.ts
+  s_d11ee9a46a176a::t_3202af001c3946 14
+qase-javascript-commons/src/env/env-type.ts
+  s_d11ee9a46a176a::t_32f798405f3cda 23
+qase-javascript-commons/test/qase-capture-logs.test.ts
+  s_d11ee9a46a176a::t_7da31c0e74f124 61-84
+qase-testcafe/src/global.ts
+  s_d11ee9a46a176a::t_2428f0049be10f 24-27
+qase-javascript-commons/src/env/env-enum.ts
+  s_d11ee9a46a176a::t_32f798405f3cda 10
+qase-vitest/test/index.test.ts
+  s_d11ee9a46a176a::t_922f2edf2091c5 11
+  s_d11ee9a46a176a::t_ab625d035d106f 245-254
+qase-vitest/src/vitest.ts
+  s_d11ee9a46a176a::t_54d7328f4df4eb 43,174-182
+  s_d11ee9a46a176a::t_fc3523c4a3fcee 183-184
+qase-testcafe/src/modules/resultBuilder.ts
+  s_d11ee9a46a176a::t_2428f0049be10f 29-32,73-81,89,96,98
+qase-jest/src/modules/resultBuilder.ts
+  s_d11ee9a46a176a::t_7a81670ed1b656 8
+  s_d11ee9a46a176a::t_ec424cc97b9c74 35-36,137-139
+  s_d11ee9a46a176a::t_d1656399a8d07c 140
+qase-javascript-commons/changelog.md
+  s_d11ee9a46a176a::t_641ae94d636bbf 1-6
+qase-jest/changelog.md
+  s_d11ee9a46a176a::t_641ae94d636bbf 1-6
+qase-javascript-commons/test/env/env-to-config.test.ts
+  s_d11ee9a46a176a::t_7da31c0e74f124 13-17
+qase-vitest/src/modules/resultBuilder.ts
+  s_d11ee9a46a176a::t_922f2edf2091c5 7
+  s_d11ee9a46a176a::t_0bc3caeadfbcf5 132,167
+  s_d11ee9a46a176a::t_6c3f2d41bcb938 146
+  s_d11ee9a46a176a::t_9960f2fbe52716 11,22-23,28,147-148
+  s_d11ee9a46a176a::t_54d7328f4df4eb 16,172-180
+  s_d11ee9a46a176a::t_a838081341638a 149,181-182
+qase-vitest/src/modules/metadataAccumulator.ts
+  s_d11ee9a46a176a::t_0bc3caeadfbcf5 4-9,215
+  s_d11ee9a46a176a::t_54d7328f4df4eb 10,15,27,30,72,174-177,212-214,216-218
+qase-mocha/test/resultBuilder.test.ts
+  s_d11ee9a46a176a::t_8822133168ec18 62-70
+qase-cucumberjs/test/storage.test.ts
+  s_d11ee9a46a176a::t_206097093c36c7 341-352
+qase-testcafe/docs/usage.md
+  s_d11ee9a46a176a::t_492512f5ebb79f 17
+  s_d11ee9a46a176a::t_25455be75f8002 193-209,308-320
+  s_d11ee9a46a176a::t_8192a3fcaefbd9 321
+qase-playwright/README.md
+  s_d11ee9a46a176a::t_50c4f8bfa4d215 163-164
+qase-cypress/test/mocha.test.ts
+  s_d11ee9a46a176a::t_1e92b166929c3f 70-79
+qase-cucumberjs/src/reporter.ts
+  s_d11ee9a46a176a::t_62b1febbb8ffe2 79
+qase-cucumberjs/changelog.md
+  s_d11ee9a46a176a::t_641ae94d636bbf 1-6
+qase-jest/package.json
+  s_d11ee9a46a176a::t_641ae94d636bbf 3,53
+qase-javascript-commons/src/utils/flaky.ts
+  s_d11ee9a46a176a::t_3202af001c3946 1-9
+qase-playwright/test/reporter.test.ts
+  s_d11ee9a46a176a::t_51687fce248dea 37
+  s_d11ee9a46a176a::t_d1eef6a75def18 217-222
+qase-vitest/src/index.ts
+  s_d11ee9a46a176a::t_54d7328f4df4eb 82-83,85-87
+  s_d11ee9a46a176a::t_727091aaa8b65e 84
+  s_d11ee9a46a176a::t_9960f2fbe52716 88
+qase-mocha/test/reporter.test.ts
+  s_d11ee9a46a176a::t_50ca66ced13a13 14
+qase-cucumberjs/src/storage.ts
+  s_d11ee9a46a176a::t_62b1febbb8ffe2 12
+  s_d11ee9a46a176a::t_ddf6a71162994f 35-39,134,148-153
+qase-vitest/docs/STEPS.md
+  s_d11ee9a46a176a::t_a78c0cf5dcd2b3 155
+qase-cypress/docs/usage.md
+  s_d11ee9a46a176a::t_a78c0cf5dcd2b3 177-178,180,185,189-190,195
+  s_d11ee9a46a176a::t_2c760043b1afd6 196
+qase-newman/changelog.md
+  s_d11ee9a46a176a::t_641ae94d636bbf 1-6
+qase-mocha/changelog.md
+  s_d11ee9a46a176a::t_641ae94d636bbf 1-6
+qase-wdio/changelog.md
+  s_d11ee9a46a176a::t_641ae94d636bbf 1-7
+qase-vitest/test/resultBuilder.test.ts
+  s_d11ee9a46a176a::t_ab625d035d106f 435-444
+  s_d11ee9a46a176a::t_922f2edf2091c5 412-434
+qase-newman/package.json
+  s_d11ee9a46a176a::t_641ae94d636bbf 3,43
+qase-playwright/package.json
+  s_d11ee9a46a176a::t_641ae94d636bbf 3,51
+package-lock.json
+  s_d11ee9a46a176a::t_53cc707c861d59 27523,27527,27745,27748,27840,27873,27878,27900,27905,27925,27928,27962,27965,27984,27987,28006,28009,28229,28233
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3387cdd304c19d6f38f063f3932d2fde08b8ac59",
+  "prompts": {},
+  "sessions": {
+    "s_d11ee9a46a176a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1daa5ead-993c-404b-8480-9b99e168f166",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Dmitrii Gridnev <dgridnev@qase.io>"
+    }
+  }
+}
