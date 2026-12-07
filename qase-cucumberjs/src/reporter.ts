@@ -76,7 +76,7 @@ export class CucumberQaseReporter extends Formatter {
     }
 
     this.eventBroadcaster = formatterOptions.eventBroadcaster;
-    this.storage = new Storage(profiler);
+    this.storage = new Storage(profiler, this.reporter.isMarkAsFlaky());
     if (this.reporter.isCaptureLogs()) {
       this.output = new OutputCapture(this.eventBroadcaster, (message) => console.warn(`qase: ${message}`));
     }

@@ -21,6 +21,10 @@ export class Qase {
     this.reporter.addStep(step, testRunId);
   }
 
+  comment(comment: string, testRunId?: string | null): void {
+    this.reporter.addComment(comment, testRunId);
+  }
+
   attachment(attachment: Attachment, testRunId?: string | null): void {
     this.reporter.addAttachment(attachment, testRunId);
   }

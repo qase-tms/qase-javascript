@@ -11,7 +11,7 @@ jest.mock('qase-javascript-commons', () => {
   return {
     ...actual,
     QaseReporter: {
-      getInstance: jest.fn(() => ({ isCaptureLogs: () => false })),
+      getInstance: jest.fn(() => ({ isCaptureLogs: () => false, isMarkAsFlaky: () => false })),
     },
   };
 });

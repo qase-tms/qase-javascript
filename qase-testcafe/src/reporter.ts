@@ -30,9 +30,10 @@ export type TestcafeQaseOptionsType = ConfigType;
 interface RecordedType {
   steps: TestStepType[];
   attachments: Attachment[];
+  comments: string[];
 }
 
-const emptyRecord = (): RecordedType => ({ steps: [], attachments: [] });
+const emptyRecord = (): RecordedType => ({ steps: [], attachments: [], comments: [] });
 
 /**
  * @class TestcafeQaseReporter
@@ -99,6 +100,10 @@ export class TestcafeQaseReporter {
     this.recordOf(testRunId).steps.push(step);
   }
 
+  public addComment(comment: string, testRunId = currentTestRunId()) {
+    this.recordOf(testRunId).comments.push(comment);
+  }
+
   public addAttachment(attachment: Attachment, testRunId = currentTestRunId()) {
     this.recordOf(testRunId).attachments.push(attachment);
   }
@@ -129,6 +134,7 @@ export class TestcafeQaseReporter {
     const taken: RecordedType = {
       steps: [...(finalRuns[0]?.steps ?? []), ...this.unattributed.steps],
       attachments: [...finalRuns.flatMap((record) => record.attachments), ...this.unattributed.attachments],
+      comments: [...(finalRuns[0]?.comments ?? []), ...this.unattributed.comments],
     };
 
     for (const browser of browsers) {
@@ -172,7 +178,7 @@ export class TestcafeQaseReporter {
   ) => {
     const metadata = MetadataParser.parse(meta);
     const logs = this.output?.finish() ?? [];
-    const { steps, attachments } = this.takeRecorded(testRunInfo);
+    const { steps, attachments, comments } = this.takeRecorded(testRunInfo);
     const testBeginTime = (testRunInfo.testId && this.startTimes.get(testRunInfo.testId)) || this.testBeginTime;
     if (testRunInfo.testId) {
       this.startTimes.delete(testRunInfo.testId);
@@ -196,6 +202,8 @@ export class TestcafeQaseReporter {
       formatError,
       steps,
       attachments: [...attachments, ...logs],
+      comments,
+      markAsFlaky: this.reporter.isMarkAsFlaky(),
       profilerSteps,
       testBeginTime,
       browserName,

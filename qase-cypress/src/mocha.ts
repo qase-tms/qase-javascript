@@ -178,6 +178,21 @@ qase.comment = (
 };
 
 /**
+ * Set tags for the test case
+ * @param {string[]} values
+ * @example
+ * it('test', () => {
+ *    qase.tags('smoke', 'regression');
+ *    cy.visit('https://example.com');
+ * });
+ */
+qase.tags = (...values: string[]) => {
+  return cy.task('qaseTags', values).then(() => {
+    //
+  });
+};
+
+/**
  * Add a step to  the test case
  * @param {string} name
  * @param {() => T | PromiseLike<T>} body

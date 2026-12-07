@@ -174,21 +174,25 @@ describe('User Tests', () => {
 Assign tags to test cases. Tags help categorize and filter tests in Qase.
 
 ```javascript
+import { qase } from 'cypress-qase-reporter/mocha';
+
 it('Login test', () => {
-  cy.task('qaseTags', ['smoke', 'regression']);
+  qase.tags('smoke', 'regression');
   cy.visit('https://example.com/login');
 });
 ```
 
-Multiple `cy.task('qaseTags')` calls accumulate:
+Multiple `qase.tags()` calls accumulate:
 
 ```javascript
 it('test', () => {
-  cy.task('qaseTags', ['smoke']);
-  cy.task('qaseTags', ['regression', 'e2e']);
+  qase.tags('smoke');
+  qase.tags('regression', 'e2e');
   // Result: tags = ['smoke', 'regression', 'e2e']
 });
 ```
+
+`qase.tags()` sends the tags with `cy.task('qaseTags', [...])`, which still works on its own.
 
 Alternative using fields:
 

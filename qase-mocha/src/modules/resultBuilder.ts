@@ -26,7 +26,16 @@ export interface BuildArgs {
   testBeginTime: number;
   cwd: string;
   attachLogs?: boolean;
+  /** Mark a test that passed after a failed attempt as flaky (`markAsFlaky`). */
+  markAsFlaky?: boolean;
 }
+
+// Mocha retries a failed test in place and reports only the final attempt. In parallel mode
+// the test is a deserialized copy, where `currentRetry` is still a method.
+const currentRetry = (test: Mocha.Test): number => {
+  const retry = (test as unknown as { currentRetry?: () => number }).currentRetry;
+  return typeof retry === 'function' ? retry.call(test) : 0;
+};
 
 const getFile = (suite: Suite): string | undefined =>
   getFileFromNode(suite as unknown as FileSuiteNode);
@@ -85,10 +94,15 @@ export class ResultBuilder {
       }
     }
 
+    const fields = { ...(metadata.fields ?? {}) };
+    if (args.markAsFlaky && test.state === 'passed' && currentRetry(test) > 0) {
+      fields['is_flaky'] = 'true';
+    }
+
     return {
       attachments,
       author: null,
-      fields: metadata.fields ?? {},
+      fields,
       tags: metadata.tags ?? [],
       message: message ? message : null,
       muted: metadata.mute ?? false,

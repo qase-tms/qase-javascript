@@ -192,7 +192,16 @@ await qase.fields({ tags: 'smoke,regression' });
 
 ## Ignoring Tests
 
-The Vitest reporter has no `ignore()` method: every test that runs is reported to Qase. To keep a test out of a run, skip it with Vitest (`test.skip`) — it is then reported with the `skipped` status — or exclude its file from the Vitest run (`include`/`exclude` in `vitest.config.ts`).
+Exclude a test from Qase reporting. The test still runs, but its result is not sent to Qase:
+
+```typescript
+test('Runs but is not reported', withQase(async ({ qase }) => {
+  await qase.ignore();
+  expect(true).toBe(true);
+}));
+```
+
+To keep a test from running at all, skip it with Vitest (`test.skip`); it is then reported with the `skipped` status.
 
 ---
 

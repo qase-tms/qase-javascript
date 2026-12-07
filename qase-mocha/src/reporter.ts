@@ -237,6 +237,7 @@ export class MochaQaseReporter extends reporters.Base {
       testBeginTime: this.testBeginTime,
       cwd: process.cwd(),
       attachLogs: this.reporter.isCaptureLogs(),
+      markAsFlaky: this.reporter.isMarkAsFlaky(),
     });
 
     void this.reporter.addTestResult(result);

@@ -10,6 +10,11 @@ import {
 } from '../../src/env/env-enum';
 
 describe('envToConfig', () => {
+  it('should map QASE_MARK_AS_FLAKY to markAsFlaky', () => {
+    expect(envToConfig({ [EnvEnum.markAsFlaky]: true }).markAsFlaky).toBe(true);
+    expect(envToConfig({}).markAsFlaky).toBeUndefined();
+  });
+
   describe('api', () => {
     it('should map the request timeout and retry settings', () => {
       const env: EnvType = {

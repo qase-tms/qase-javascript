@@ -103,6 +103,10 @@ export class PlaywrightQaseReporter implements Reporter {
       frameworkName: 'playwright',
       reporterName: 'playwright-qase-reporter',
     });
+    // The common `markAsFlaky` option (QASE_MARK_AS_FLAKY) also turns on the Playwright one.
+    if (this.reporter.isMarkAsFlaky()) {
+      this.options = { ...this.options, markAsFlaky: true };
+    }
   }
 
   /**

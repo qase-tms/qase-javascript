@@ -1,3 +1,4 @@
+/* eslint-disable */
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { qase } from '../src/qase';
 
@@ -55,5 +56,27 @@ describe('qase.attach', () => {
   it('still reads the mime type from type', () => {
     qase.attach({ name: 'a.txt', content: 'a', type: 'text/plain' });
     expect(attachment).toHaveBeenCalledWith(expect.objectContaining({ mime_type: 'text/plain' }), null);
+  });
+});
+
+describe('qase.comment and step data', () => {
+  afterEach(() => {
+    delete (global as any).Qase;
+  });
+
+  it('sends a comment to the reporter', () => {
+    const comment = jest.fn();
+    (global as any).Qase = { comment };
+    const { qase } = require('../src/qase');
+    qase.comment('note');
+    expect(comment).toHaveBeenCalledWith('note', null);
+  });
+
+  it('sends the expected result and data with a step', async () => {
+    const step = jest.fn();
+    (global as any).Qase = { step };
+    const { qase } = require('../src/qase');
+    await qase.step('Open', () => undefined, 'Opens', 'url=/');
+    expect(step.mock.calls[0]![0].data).toEqual({ action: 'Open', expected_result: 'Opens', data: 'url=/' });
   });
 });

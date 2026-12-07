@@ -43,6 +43,7 @@ All configuration options are listed in the table below:
 | Root suite                                                                                                            | `rootSuite`                | `QASE_ROOT_SUITE`               | undefined                               | No       | Any string                 |
 | Enable debug logs                                                                                                     | `debug`                    | `QASE_DEBUG`                    | `False`                                 | No       | `True`, `False`            |
 | Enable capture logs from `stdout` and `stderr` (uploaded unmasked, see [Capturing Console Output](#capturing-console-output)) | `captureLogs`              | `QASE_CAPTURE_LOGS`             | `False`                                 | No       | `True`, `False`            |
+| Mark a test that passed after a failed attempt as flaky (see [Flaky Tests](#flaky-tests)) | `markAsFlaky` | `QASE_MARK_AS_FLAKY` | `False` | No | `True`, `False` |
 | Map test result statuses to different values (format: `fromStatus=toStatus`)                                          | `statusMapping`                     | `QASE_STATUS_MAPPING`                    | undefined                               | No       | Object mapping statuses (e.g., `{"invalid": "failed", "skipped": "passed"}`) |
 | Profilers to enable, in reporters that support them (Cypress, Jest, Playwright, TestCafe, WebdriverIO)                | `profilers`                | N/A                             | `[]`                                    | No       | `["network"]`              |
 | Domains the network profiler does not record                                                                          | `networkProfiler.skip_domains` | N/A                         | `[]`                                    | No       | Array of strings           |
@@ -102,6 +103,7 @@ In `testops_multi` mode the global `testops.run` settings are defaults for every
   "debug": false,
   "environment": "local",
   "captureLogs": false,
+  "markAsFlaky": false,
   "statusMapping": {
     "invalid": "failed",
     "skipped": "passed"
@@ -246,6 +248,23 @@ export QASE_LOGGING_FILE=true      # Enable file output
 # Enable public report link generation
 export QASE_TESTOPS_SHOW_PUBLIC_REPORT_LINK=true
 ```
+
+## Flaky Tests
+
+With `markAsFlaky` (`QASE_MARK_AS_FLAKY=true`), a test that fails and then passes on a retry is marked flaky in Qase (the case's `is_flaky` field). A test that passes on its first attempt, or fails on every attempt, is not marked.
+
+| Reporter | Retries it understands |
+|---|---|
+| Playwright | `retries` in the config or `test.describe.configure` (also `framework.playwright.markAsFlaky`) |
+| Jest | `jest.retryTimes()`; every attempt is reported, the passing one marked flaky |
+| Vitest | `retry` (`diagnostic().flaky`) |
+| Mocha | `this.retries()` / `--retries`, also in `--parallel` |
+| CucumberJS | `--retry` |
+| WebdriverIO | Mocha/Jasmine retries (`this.retries()`, `jasmine` `retries`) |
+| TestCafe | quarantine mode, when the test is reported as unstable |
+| Cypress | `retries` in the config or per test |
+
+Newman has no retries. WebdriverIO with Cucumber is not supported yet.
 
 ## Capturing Console Output
 

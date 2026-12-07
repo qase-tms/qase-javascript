@@ -42,6 +42,9 @@ export interface ReporterInterface {
 
   isCaptureLogs(): boolean;
 
+  /** Whether a test that passes after a failed attempt is marked flaky in Qase. */
+  isMarkAsFlaky(): boolean;
+
   getResults(): TestResultType[];
 
   sendResults(): Promise<void>;
@@ -64,6 +67,7 @@ export class QaseReporter implements ReporterInterface {
   private readonly options: ConfigType & OptionsType;
   private readonly withState: boolean;
   private readonly captureLogs: boolean | undefined;
+  private readonly markAsFlaky: boolean | undefined;
   private readonly statusProcessor: StatusProcessor;
   private readonly fallback: FallbackCoordinator;
 
@@ -77,6 +81,7 @@ export class QaseReporter implements ReporterInterface {
     this.options = resolved.composed;
     this.withState = resolved.withState;
     this.captureLogs = resolved.composed.captureLogs;
+    this.markAsFlaky = resolved.composed.markAsFlaky;
 
     this.logger = this.buildLogger(resolved);
     this.logger.logDebug(
@@ -325,5 +330,9 @@ export class QaseReporter implements ReporterInterface {
 
   public isCaptureLogs(): boolean {
     return this.captureLogs ?? false;
+  }
+
+  public isMarkAsFlaky(): boolean {
+    return this.markAsFlaky ?? false;
   }
 }

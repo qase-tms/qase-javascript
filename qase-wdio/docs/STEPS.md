@@ -76,6 +76,20 @@ describe('Test Suite', () => {
 });
 ```
 
+### Expected Result and Data
+
+`qase.step()` takes an expected result and input data as its third and fourth arguments:
+
+```javascript
+import { qase } from 'wdio-qase-reporter';
+
+it('Test with expected result', async () => {
+  await qase.step('Log in', async () => {
+    await $('#login-button').click();
+  }, 'The dashboard opens', 'email=user@example.com');
+});
+```
+
 ---
 
 ## Nested Steps (Mocha/Jasmine)

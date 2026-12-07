@@ -160,6 +160,8 @@ The reporter is configured via (in order of priority):
 }
 ```
 
+`markAsFlaky` marks a test that passed on a retry as flaky in Qase. The common `markAsFlaky` option (`QASE_MARK_AS_FLAKY=true`), which every Qase reporter reads, turns it on too.
+
 In `qase.config.json` the Playwright-specific settings go under `framework.playwright`. In `playwright.config.ts` they go directly under `framework` (see below), and any setting given there overrides the same setting from `qase.config.json`.
 
 ### Example `playwright.config.ts`

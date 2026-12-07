@@ -1,10 +1,18 @@
 import type { TestAnnotation } from 'vitest';
 import { TestStepType } from 'qase-javascript-commons';
 
+export interface AttachmentRecord {
+  name: string;
+  path?: string;
+  content?: string;
+  contentType?: string;
+}
+
 export interface StepRecord {
   name: string;
   status: 'start' | 'end' | 'failed';
   steps: StepRecord[];
+  attachments?: AttachmentRecord[];
 }
 
 export interface MetadataShape {
@@ -16,9 +24,10 @@ export interface MetadataShape {
   groupParameters?: Record<string, string>;
   tags?: string[];
   muted?: boolean;
+  ignore?: boolean;
   steps: StepRecord[];
   openSteps?: StepRecord[];
-  attachments: { name: string; path?: string; content?: string; contentType?: string }[];
+  attachments: AttachmentRecord[];
   _profilerSteps?: TestStepType[];
 }
 
@@ -60,6 +69,7 @@ export class MetadataAccumulator {
         metadata.groupParameters === undefined &&
         metadata.tags === undefined &&
         metadata.muted === undefined &&
+        metadata.ignore === undefined &&
         metadata.openSteps === undefined &&
         metadata._profilerSteps === undefined
       ) {
@@ -161,6 +171,10 @@ export class MetadataAccumulator {
         metadata.muted = true;
         break;
 
+      case 'ignore':
+        metadata.ignore = true;
+        break;
+
       case 'step-start': {
         const step: StepRecord = { name: annotation.message.replace('Qase Step Start: ', ''), status: 'start', steps: [] };
         const openSteps = metadata.openSteps ?? [];
@@ -195,7 +209,13 @@ export class MetadataAccumulator {
             : new TextDecoder().decode(a.body);
         }
         if (a?.contentType) attachment.contentType = a.contentType;
-        metadata.attachments.push(attachment);
+        // Inside qase.step() the attachment belongs to that step, as in the other reporters.
+        const openStep = metadata.openSteps?.[metadata.openSteps.length - 1];
+        if (openStep) {
+          openStep.attachments = [...(openStep.attachments ?? []), attachment];
+        } else {
+          metadata.attachments.push(attachment);
+        }
         break;
       }
     }

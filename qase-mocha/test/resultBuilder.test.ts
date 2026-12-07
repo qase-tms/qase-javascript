@@ -59,6 +59,15 @@ describe('ResultBuilder', () => {
     cwd: '/repo/',
   };
 
+  it('marks a test that passed on a retry as flaky when markAsFlaky is on', () => {
+    const retried = (state: 'passed' | 'failed', retry: number) =>
+      Object.assign(makeTest({ state }), { currentRetry: () => retry });
+    expect(ResultBuilder.build({ ...baseArgs, test: retried('passed', 1), markAsFlaky: true }).fields).toEqual({ is_flaky: 'true' });
+    expect(ResultBuilder.build({ ...baseArgs, test: retried('passed', 1) }).fields).toEqual({});
+    expect(ResultBuilder.build({ ...baseArgs, test: retried('passed', 0), markAsFlaky: true }).fields).toEqual({});
+    expect(ResultBuilder.build({ ...baseArgs, test: retried('failed', 2), markAsFlaky: true }).fields).toEqual({});
+  });
+
   it('builds a passed result with empty metadata', () => {
     const result = ResultBuilder.build({ ...baseArgs });
     expect(result.execution.status).toBe(TestStatusEnum.passed);

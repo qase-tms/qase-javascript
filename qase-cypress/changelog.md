@@ -1,3 +1,10 @@
+# cypress-qase-reporter@3.12.0
+
+## Added
+
+- `qase.tags(...tags)`, the same as `cy.task('qaseTags', [...])`.
+- With `markAsFlaky` (`QASE_MARK_AS_FLAKY=true`), a test that passes after a failed attempt is marked flaky in Qase (Cypress `retries`). Requires `qase-javascript-commons` 2.11.0.
+
 # cypress-qase-reporter@3.11.0
 
 ## Added

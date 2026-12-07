@@ -152,7 +152,7 @@ await qase.step(
 
 ## Steps with Attachments
 
-You can call `qase.attach()` inside a step. The Vitest reporter does not link attachments to individual steps, so the attachment is added to the test result:
+You can call `qase.attach()` inside a step; the attachment is added to that step:
 
 ```typescript
 import { describe, test, expect } from 'vitest';

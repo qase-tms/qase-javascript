@@ -4,24 +4,28 @@ import {
   Attachment,
   StepStatusEnum,
   TestResultType,
+  TestStatusEnum,
   TestStepType,
   determineTestStatus,
   generateSignature,
+  markResultAsFlaky,
   normalizeTags,
   parseProjectMappingFromTitle,
 } from 'qase-javascript-commons';
 import { extractAndCleanStep, normalizeSuitePart } from 'qase-javascript-commons/internal';
-import { MetadataShape, StepRecord } from './metadataAccumulator';
+import { AttachmentRecord, MetadataShape, StepRecord } from './metadataAccumulator';
 
 export interface BuildArgs {
   testCase: TestCase;
   metadata: MetadataShape | undefined;
   profilerSteps: TestStepType[];
+  /** Mark a test that passed after a failed attempt as flaky (`markAsFlaky`). */
+  markAsFlaky?: boolean;
 }
 
 export class ResultBuilder {
   static build(args: BuildArgs): TestResultType {
-    const { testCase, metadata, profilerSteps } = args;
+    const { testCase, metadata, profilerSteps, markAsFlaky = false } = args;
 
     const result = testCase.result();
     const parsed = parseProjectMappingFromTitle(testCase.name);
@@ -125,17 +129,7 @@ export class ResultBuilder {
         testResult.steps = ResultBuilder.buildSteps(metadata.steps, null);
       }
       if (metadata.attachments.length > 0) {
-        testResult.attachments = metadata.attachments.map((attachment) => {
-          const attachmentModel: Attachment = {
-            file_name: attachment.name,
-            mime_type: attachment.contentType ?? 'application/octet-stream',
-            file_path: attachment.path ?? null,
-            content: attachment.content ?? '',
-            size: attachment.content ? Buffer.byteLength(attachment.content) : 0,
-            id: Math.random().toString(36).substr(2, 9),
-          };
-          return attachmentModel;
-        });
+        testResult.attachments = metadata.attachments.map((attachment) => ResultBuilder.toAttachment(attachment));
       }
     }
 
@@ -148,6 +142,10 @@ export class ResultBuilder {
     }
 
     testResult.tags = normalizeTags([...(metadata?.tags ?? []), ...nativeTags(testCase)]);
+
+    if (markAsFlaky && diagnostic?.flaky && testResult.execution.status === TestStatusEnum.passed) {
+      markResultAsFlaky(testResult);
+    }
 
     return testResult;
   }
@@ -166,8 +164,20 @@ export class ResultBuilder {
       // A step still open when the test ended did not finish (the test timed out or was aborted).
       stepObj.execution.status = step.status === 'end' ? StepStatusEnum.passed : StepStatusEnum.failed;
       stepObj.steps = ResultBuilder.buildSteps(step.steps, stepObj.id);
+      stepObj.attachments = (step.attachments ?? []).map((attachment) => ResultBuilder.toAttachment(attachment));
       return stepObj;
     });
+  }
+
+  private static toAttachment(attachment: AttachmentRecord): Attachment {
+    return {
+      file_name: attachment.name,
+      mime_type: attachment.contentType ?? 'application/octet-stream',
+      file_path: attachment.path ?? null,
+      content: attachment.content ?? '',
+      size: attachment.content ? Buffer.byteLength(attachment.content) : 0,
+      id: Math.random().toString(36).substr(2, 9),
+    };
   }
 
   // Read from the test's own parents: suite events of files running in parallel interleave.

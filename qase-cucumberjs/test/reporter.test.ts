@@ -17,6 +17,7 @@ const qaseReporterMock: QaseReporterMock = {
   publish: jest.fn().mockResolvedValue(undefined),
   startTestRun: jest.fn(),
   isCaptureLogs: jest.fn(() => false),
+  isMarkAsFlaky: jest.fn(() => false),
 };
 
 const storageMock = {

@@ -26,6 +26,10 @@ export interface BuildArgs {
   formatError: (error: unknown, prefix: string) => string;
   steps: TestStepType[];
   attachments: Attachment[];
+  /** Comments added with `qase.comment()`, in call order. */
+  comments?: string[];
+  /** Mark a test that passed after failed quarantine attempts as flaky (`markAsFlaky`). */
+  markAsFlaky?: boolean;
   profilerSteps: TestStepType[];
   testBeginTime: number;
   browserName: string | null;
@@ -66,6 +70,15 @@ export class ResultBuilder {
       params[paramName] = browserName;
     }
 
+    const comment = (args.comments ?? []).join('\n');
+    const errorMessage = errorLog ? errorLog.split('\n')[0] ?? '' : '';
+    const status = ResultBuilder.getStatus(testRunInfo);
+    // In quarantine mode TestCafe reruns a failed test and calls it unstable when the
+    // attempts disagree but the final verdict is a pass.
+    const fields = args.markAsFlaky && testRunInfo.unstable && status === TestStatusEnum.passed
+      ? { ...metadata[metadataEnum.fields], is_flaky: 'true' }
+      : metadata[metadataEnum.fields];
+
     const projectMapping = metadata[metadataEnum.projects];
     const suite = metadata[metadataEnum.suite];
     const hasProjectMapping = Object.keys(projectMapping).length > 0;
@@ -73,16 +86,16 @@ export class ResultBuilder {
     return {
       author: null,
       execution: {
-        status: ResultBuilder.getStatus(testRunInfo),
+        status,
         start_time: testBeginTime / 1000,
         end_time: (testBeginTime + testRunInfo.durationMs) / 1000,
         duration: testRunInfo.durationMs,
         stacktrace: errorLog,
         thread: null,
       },
-      fields: metadata[metadataEnum.fields],
+      fields,
       tags: metadata[metadataEnum.tags],
-      message: errorLog ? errorLog.split('\n')[0] ?? '' : '',
+      message: [comment, errorMessage].filter((part) => part !== '').join('\n\n'),
       muted: metadata[metadataEnum.mute],
       params,
       group_params: metadata[metadataEnum.groupParameters],

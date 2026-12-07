@@ -79,7 +79,13 @@ export class VitestQaseReporter implements Reporter {
     const workerProfilerSteps = this.extractWorkerProfilerSteps(testCase);
     const profilerSteps = [...localProfilerSteps, ...workerProfilerSteps];
 
-    const result = ResultBuilder.build({ testCase, metadata, profilerSteps });
+    if (metadata?.ignore) {
+      this.metadataAccumulator.clearMetadata(testId);
+      this.consoleLogs?.attachmentsFor(testId);
+      return;
+    }
+
+    const result = ResultBuilder.build({ testCase, metadata, profilerSteps, markAsFlaky: this.reporter.isMarkAsFlaky() });
     this.metadataAccumulator.clearMetadata(testId);
     // Vitest may deliver a test's console output after its result, so with captureLogs
     // results are held until the run ends.

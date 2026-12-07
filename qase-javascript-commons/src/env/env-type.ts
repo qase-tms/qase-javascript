@@ -20,6 +20,7 @@ export interface EnvType {
   [EnvEnum.debug]?: boolean;
   [EnvEnum.environment]?: string;
   [EnvEnum.captureLogs]?: boolean;
+  [EnvEnum.markAsFlaky]?: boolean;
   [EnvEnum.rootSuite]?: string;
   [EnvEnum.statusMapping]?: string;
 

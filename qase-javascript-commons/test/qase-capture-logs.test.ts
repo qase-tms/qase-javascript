@@ -58,3 +58,27 @@ describe('QaseReporter captureLogs warning', () => {
     expect(warnings()).toBe(0);
   });
 });
+
+describe('QaseReporter markAsFlaky', () => {
+  afterEach(() => {
+    (QaseReporter as unknown as { instance: unknown }).instance = undefined;
+  });
+
+  const create = (markAsFlaky?: boolean) =>
+    QaseReporter.getInstance({
+      mode: 'off',
+      markAsFlaky,
+      frameworkPackage: 'test',
+      frameworkName: 'test',
+      reporterName: 'test-reporter',
+      logging: { console: false, file: false },
+    } as never);
+
+  it('is off unless enabled', () => {
+    expect(create().isMarkAsFlaky()).toBe(false);
+  });
+
+  it('reports the option when enabled', () => {
+    expect(create(true).isMarkAsFlaky()).toBe(true);
+  });
+});

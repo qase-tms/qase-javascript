@@ -409,3 +409,36 @@ describe('ResultBuilder native tags', () => {
     expect(result.tags).toEqual([]);
   });
 });
+
+describe('ResultBuilder markAsFlaky', () => {
+  const flakyCase = (state: string, flaky: boolean) =>
+    mkTestCase({
+      result: jest.fn().mockReturnValue({ state, errors: [] }),
+      diagnostic: jest.fn().mockReturnValue({ duration: 1, startTime: 0, flaky }),
+    });
+
+  it('marks a test that passed after a failed attempt as flaky', () => {
+    const result = ResultBuilder.build({ testCase: flakyCase('passed', true), metadata: undefined, profilerSteps: [], markAsFlaky: true });
+    expect(result.fields).toEqual({ is_flaky: 'true' });
+  });
+
+  it('does not mark it when markAsFlaky is off', () => {
+    const result = ResultBuilder.build({ testCase: flakyCase('passed', true), metadata: undefined, profilerSteps: [] });
+    expect(result.fields).toEqual({});
+  });
+
+  it('does not mark a test that passed first time or failed', () => {
+    expect(ResultBuilder.build({ testCase: flakyCase('passed', false), metadata: undefined, profilerSteps: [], markAsFlaky: true }).fields).toEqual({});
+    expect(ResultBuilder.build({ testCase: flakyCase('failed', true), metadata: undefined, profilerSteps: [], markAsFlaky: true }).fields).toEqual({});
+  });
+});
+
+describe('ResultBuilder step attachments', () => {
+  it('builds the attachments of a step on that step', () => {
+    const meta = emptyMeta();
+    meta.steps = [{ name: 'outer', status: 'end', steps: [], attachments: [{ name: 'a.txt', content: 'x', contentType: 'text/plain' }] }];
+    const result = ResultBuilder.build({ testCase: mkTestCase(), metadata: meta, profilerSteps: [] });
+    expect(result.steps[0]!.attachments.map((a) => [a.file_name, a.content])).toEqual([['a.txt', 'x']]);
+    expect(result.attachments).toEqual([]);
+  });
+});

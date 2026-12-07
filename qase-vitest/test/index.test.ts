@@ -8,6 +8,7 @@ const reporterMock = {
   publish: jest.fn().mockResolvedValue(undefined),
   addTestResult: jest.fn().mockResolvedValue(undefined),
   isCaptureLogs: jest.fn(() => false),
+  isMarkAsFlaky: jest.fn(() => false),
 };
 
 jest.mock('qase-javascript-commons', () => {
@@ -239,5 +240,15 @@ describe('VitestQaseReporter captureLogs', () => {
     await reporter.onTestCaseResult?.(mkTestCase({ id: 'a' }));
     expect(reporterMock.addTestResult).toHaveBeenCalledTimes(1);
     expect(reporterMock.addTestResult.mock.calls[0]![0].attachments).toEqual([]);
+  });
+});
+
+describe('VitestQaseReporter ignore', () => {
+  it('does not report a test that called qase.ignore()', async () => {
+    jest.clearAllMocks();
+    const reporter = new VitestQaseReporter();
+    reporter.onTestCaseAnnotate?.(mkTestCase({ id: 'ignored' }), { message: 'Qase Ignore: true', type: 'qase-ignore' } as any);
+    await reporter.onTestCaseResult?.(mkTestCase({ id: 'ignored' }));
+    expect(reporterMock.addTestResult).not.toHaveBeenCalled();
   });
 });

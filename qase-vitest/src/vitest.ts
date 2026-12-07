@@ -40,6 +40,7 @@ export interface QaseWrapper {
   groupParameters(values: Record<string, string>): Promise<void>;
   tags(...values: string[]): Promise<void>;
   mute(): Promise<void>;
+  ignore(): Promise<void>;
   step(name: string, body: StepFunction, expectedResult?: string, data?: string): Promise<void>;
   attach(attach: {
     name?: string;
@@ -168,6 +169,17 @@ const createQaseWrapper = (annotate: AnnotateFunction): QaseWrapper => {
      */
     async mute(): Promise<void> {
       return await annotate('Qase Mute: true', { type: 'qase-mute', body: 'true' });
+    },
+
+    /**
+     * Run the test but do not report it to Qase
+     * @example
+     * test('test', withQase(async ({ qase }) => {
+     *    await qase.ignore();
+     * }));
+     */
+    async ignore(): Promise<void> {
+      return await annotate('Qase Ignore: true', { type: 'qase-ignore', body: 'true' });
     },
 
     /**

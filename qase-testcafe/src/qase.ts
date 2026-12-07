@@ -1,5 +1,5 @@
 import path from 'path';
-import { QaseStep, StepFunction, getMimeTypes } from 'qase-javascript-commons';
+import { QaseStep, StepFunction, StepTextData, getMimeTypes } from 'qase-javascript-commons';
 import { v4 as uuidv4 } from 'uuid';
 import { currentTestRunId } from './modules/testRunContext';
 
@@ -162,24 +162,45 @@ export class qase {
   };
 
   /**
+   * Add a comment to the test result. Called inside the test, like `step` and `attach`;
+   * it is not part of the `create()` metadata.
+   * @param value
+   * @example
+   * test('Test case title', async t => {
+   *    qase.comment('Logged in as admin');
+   * });
+   */
+  public static comment = (value: string) => {
+    const testRunId = currentTestRunId();
+    // @ts-expect-error - global.Qase is dynamically added at runtime
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
+    global.Qase?.comment(value, testRunId);
+  };
+
+  /**
    * Add a step to the test case
    * @param name
    * @param body
+   * @param expectedResult
+   * @param data
    * @example
    * test.meta({userField: 123, ...q})('Test case title', async t => {
    *    await qase.step("Step", () => {
    *      expect(true).toBe(true);
-   *    });
+   *    }, "Expected result", "Step data");
    *     expect(true).toBe(true);
    * });
    */
-  public static step = async (name: string, body: StepFunction) => {
+  public static step = async (name: string, body: StepFunction, expectedResult?: string, data?: string) => {
     // Resolved before the first `await`: native async continuations lose TestCafe's test run marker.
     const testRunId = currentTestRunId();
     const runningStep = new QaseStep(name);
     // global.Qase is missing when the run does not use the qase reporter; the step still runs.
     // eslint-disable-next-line @typescript-eslint/require-await
     await runningStep.run(body, async (step) => {
+      const stepData = step.data as StepTextData;
+      stepData.expected_result = expectedResult ?? null;
+      stepData.data = data ?? null;
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return
       // @ts-expect-error - global.Qase is dynamically added at runtime
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call

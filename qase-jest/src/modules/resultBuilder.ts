@@ -5,6 +5,7 @@ import { AssertionResult } from '@jest/test-result';
 import {
   determineTestStatus,
   generateSignature,
+  markResultAsFlaky,
   parseProjectMappingFromTitle,
   Relation,
   Suite,
@@ -31,6 +32,8 @@ export interface ResultBuilderArgs {
    * pending/todo specs Jest reports only at file-completion time.
    */
   startTimeMs?: number | null;
+  /** Mark a test that passed after a failed attempt as flaky (`markAsFlaky`). */
+  markAsFlaky?: boolean;
 }
 
 export class ResultBuilder {
@@ -130,6 +133,10 @@ export class ResultBuilder {
     }
     if (metadata.attachments.length > 0) {
       result.attachments = metadata.attachments;
+    }
+    // `jest.retryTimes` runs a failed test again; `invocations` counts the attempts.
+    if (args.markAsFlaky && value.status === 'passed' && (value.invocations ?? 1) > 1) {
+      markResultAsFlaky(result);
     }
     for (const stream of ['stdout', 'stderr'] as const) {
       const content = metadata[stream];

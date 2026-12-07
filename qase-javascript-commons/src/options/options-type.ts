@@ -33,6 +33,7 @@ export type OptionsType = {
   mode?: `${ModeEnum}` | undefined;
   fallback?: `${ModeEnum}` | undefined;
   captureLogs?: boolean | undefined;
+  markAsFlaky?: boolean | undefined;
   debug?: boolean | undefined;
   environment?: string | undefined;
   rootSuite?: string | undefined;

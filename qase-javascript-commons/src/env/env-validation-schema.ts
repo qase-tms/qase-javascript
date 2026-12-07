@@ -45,6 +45,10 @@ export const envValidationSchema: JSONSchemaType<EnvType> = {
       type: 'boolean',
       nullable: true,
     },
+    [EnvEnum.markAsFlaky]: {
+      type: 'boolean',
+      nullable: true,
+    },
     [EnvEnum.rootSuite]: {
       type: 'string',
       nullable: true,

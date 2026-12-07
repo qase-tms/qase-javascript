@@ -338,6 +338,18 @@ describe('Storage', () => {
       }
     });
 
+    it('marks a scenario that passed on a later attempt as flaky when markAsFlaky is on', () => {
+      const convert = (target: Storage, attempt: number) => {
+        target.addPickle({ id: 'p', name: 'Flaky', language: 'en', steps: [], tags: [], astNodeIds: [], uri: 'f.feature' });
+        target.addTestCase({ id: 'c', testSteps: [], pickleId: 'p' });
+        target.addTestCaseStarted({ id: `s${attempt}`, testCaseId: 'c', timestamp: { seconds: 0, nanos: 0 }, attempt });
+        return target.convertTestCase({ testCaseStartedId: `s${attempt}`, timestamp: { seconds: 1, nanos: 0 }, willBeRetried: false });
+      };
+      expect(convert(new Storage(null, true), 1)?.fields).toEqual({ is_flaky: 'true' });
+      expect(convert(new Storage(null, true), 0)?.fields).toEqual({});
+      expect(convert(new Storage(null, false), 1)?.fields).toEqual({});
+    });
+
     it('should return undefined for non-existent test case', () => {
       const testCaseFinished: TestCaseFinished = {
         testCaseStartedId: 'non-existent',

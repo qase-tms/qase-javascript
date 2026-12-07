@@ -133,6 +133,21 @@ describe('ResultBuilder.build', () => {
     expect(result.attachments).toEqual([]);
   });
 
+  it('marks a test that passed on a retry as flaky when markAsFlaky is on', () => {
+    const build = (status: string, invocations: number, markAsFlaky?: boolean) =>
+      ResultBuilder.build({
+        value: { ...baseValue, status, invocations, failureDetails: [], failureMessages: [] } as any,
+        path: '/x.ts',
+        metadata: MetadataApplier.empty(),
+        profilerSteps: [],
+        markAsFlaky,
+      }).fields;
+    expect(build('passed', 2, true)).toEqual({ is_flaky: 'true' });
+    expect(build('passed', 2)).toEqual({});
+    expect(build('passed', 1, true)).toEqual({});
+    expect(build('failed', 3, true)).toEqual({});
+  });
+
   it('marks the result as muted when metadata.mute is true', () => {
     const meta = MetadataApplier.empty();
     meta.mute = true;
