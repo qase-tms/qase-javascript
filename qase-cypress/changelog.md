@@ -1,3 +1,9 @@
+# cypress-qase-reporter@3.11.0
+
+## Added
+
+- With `captureLogs`, `cy.log` messages and the `console.*` output of the spec and of the application under test are attached to the test's result as `stdout.log` and `stderr.log`. They are collected in the browser by `cypress-qase-reporter/support`. Requires `qase-javascript-commons` 2.10.1.
+
 # cypress-qase-reporter@3.10.0
 
 ## Added

@@ -1,10 +1,11 @@
 import type { Reporter, TestCase, Vitest } from 'vitest/node';
-import type { TestAnnotation } from 'vitest';
+import type { TestAnnotation, UserConsoleLog } from 'vitest';
 import {
   ConfigLoader,
   ConfigType,
   QaseReporter,
   ReporterInterface,
+  TestResultType,
   TestStepType,
   composeOptions,
 } from 'qase-javascript-commons';
@@ -13,6 +14,7 @@ import { NetworkProfiler, NetworkProfilerOptions } from 'qase-javascript-commons
 import { MetadataAccumulator } from './modules/metadataAccumulator';
 import { ProfilerTracker } from './modules/profilerTracker';
 import { ResultBuilder } from './modules/resultBuilder';
+import { ConsoleLogCollector } from './modules/consoleLogCollector';
 import { PROFILER_OPTIONS_KEY, profilerOptionsFrom } from './modules/workerProfiler';
 
 export type VitestQaseOptionsType = ConfigType;
@@ -22,6 +24,8 @@ export class VitestQaseReporter implements Reporter {
   private profilerTracker: ProfilerTracker;
   private metadataAccumulator: MetadataAccumulator;
   private workerProfilerOptions: NetworkProfilerOptions | null;
+  private consoleLogs: ConsoleLogCollector | null;
+  private heldResults: TestResultType[] = [];
 
   constructor(
     options: VitestQaseOptionsType = {},
@@ -41,6 +45,7 @@ export class VitestQaseReporter implements Reporter {
     const profiler = this.workerProfilerOptions ? new NetworkProfiler(this.workerProfilerOptions) : null;
     this.profilerTracker = new ProfilerTracker(profiler);
     this.metadataAccumulator = new MetadataAccumulator();
+    this.consoleLogs = this.reporter.isCaptureLogs() ? new ConsoleLogCollector() : null;
   }
 
   // The setup file runs in the workers and cannot see the inline reporter options otherwise.
@@ -59,6 +64,11 @@ export class VitestQaseReporter implements Reporter {
 
   async onTestRunEnd?(): Promise<void> {
     this.profilerTracker.restore();
+    for (const result of this.heldResults) {
+      result.attachments.push(...(this.consoleLogs?.attachmentsFor(result.id) ?? []));
+      await this.reporter.addTestResult(result);
+    }
+    this.heldResults = [];
     await this.reporter.publish();
   }
 
@@ -71,7 +81,17 @@ export class VitestQaseReporter implements Reporter {
 
     const result = ResultBuilder.build({ testCase, metadata, profilerSteps });
     this.metadataAccumulator.clearMetadata(testId);
+    // Vitest may deliver a test's console output after its result, so with captureLogs
+    // results are held until the run ends.
+    if (this.consoleLogs) {
+      this.heldResults.push(result);
+      return;
+    }
     await this.reporter.addTestResult(result);
+  }
+
+  onUserConsoleLog?(log: UserConsoleLog): void {
+    this.consoleLogs?.add(log);
   }
 
   onTestCaseAnnotate?(testCase: TestCase, annotation: TestAnnotation): void {

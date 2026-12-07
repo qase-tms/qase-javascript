@@ -131,6 +131,18 @@ export class ResultBuilder {
     if (metadata.attachments.length > 0) {
       result.attachments = metadata.attachments;
     }
+    for (const stream of ['stdout', 'stderr'] as const) {
+      const content = metadata[stream];
+      if (!content) continue;
+      result.attachments = [...result.attachments, {
+        id: uuidv4(),
+        file_name: `${stream}.log`,
+        mime_type: 'text/plain',
+        file_path: null,
+        content,
+        size: Buffer.byteLength(content),
+      }];
+    }
 
     const idsForSignature = ResultBuilder.getCaseId(value.title);
     result.signature = ResultBuilder.getSignature(

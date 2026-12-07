@@ -8,7 +8,7 @@ jest.mock('../src/metadataChannel', () => {
     step: jest.fn(),
     attachment: jest.fn(),
   };
-  return { MetadataWriter: jest.fn(() => writer), writer };
+  return { MetadataWriter: jest.fn(() => writer), sharedWriter: writer, writer };
 });
 
 const writer = jest.requireMock<{ writer: Record<string, jest.Mock> }>('../src/metadataChannel').writer;

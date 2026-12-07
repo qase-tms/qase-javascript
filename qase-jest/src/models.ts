@@ -12,4 +12,7 @@ export interface Metadata {
   tags: string[];
   steps: TestStepType[];
   attachments: Attachment[];
+  /** Console output of the test, recorded when `captureLogs` is on. */
+  stdout: string;
+  stderr: string;
 }

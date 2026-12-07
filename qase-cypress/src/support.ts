@@ -19,7 +19,53 @@ function hostMatchesDomain(rawUrl: string, domain: string): boolean {
 interface ProfilerConfig {
   enabled: boolean;
   skipDomains: string[];
+  captureLogs?: boolean;
 }
+
+// What the test logs in the browser: `cy.log`, and `console` of the spec and of the app.
+let logs = { stdout: '', stderr: '' };
+let capturingLogs = false;
+
+const CONSOLE_STREAMS = { log: 'stdout', info: 'stdout', debug: 'stdout', warn: 'stderr', error: 'stderr' } as const;
+const WRAPPED_CONSOLE = Symbol.for('qase.cypress.console');
+
+const formatArg = (arg: unknown): string => {
+  if (typeof arg === 'string') return arg;
+  if (arg instanceof Error) return arg.stack ?? arg.message;
+  try {
+    // undefined for functions and undefined itself.
+    const json = JSON.stringify(arg) as string | undefined;
+    return json ?? String(arg);
+  } catch {
+    return String(arg);
+  }
+};
+
+const recordLog = (stream: 'stdout' | 'stderr', args: unknown[]): void => {
+  if (!capturingLogs) return;
+  logs[stream] += `${args.map(formatArg).join(' ')}\n`;
+};
+
+const wrapConsole = (target: Console & { [WRAPPED_CONSOLE]?: boolean }): void => {
+  if (target[WRAPPED_CONSOLE]) return;
+  target[WRAPPED_CONSOLE] = true;
+  for (const [method, stream] of Object.entries(CONSOLE_STREAMS) as [keyof typeof CONSOLE_STREAMS, 'stdout' | 'stderr'][]) {
+    const original = target[method].bind(target);
+    target[method] = (...args: unknown[]): void => {
+      recordLog(stream, args);
+      original(...args);
+    };
+  }
+};
+
+// The spec runs in this window; the app under test gets a new window on every visit.
+wrapConsole(console);
+Cypress.on('window:before:load', (win: Window & { console: Console }) => {
+  wrapConsole(win.console);
+});
+Cypress.on('log:added', (attrs: { name?: string; message?: string }) => {
+  if (attrs.name === 'log') recordLog('stdout', [attrs.message ?? '']);
+});
 
 interface RecordedRequest {
   method: string;
@@ -34,10 +80,13 @@ let recorded: RecordedRequest[] = [];
 
 beforeEach(() => {
   recorded = [];
+  logs = { stdout: '', stderr: '' };
+  capturingLogs = false;
 
   // The plugin cannot pass this through `config.env`: Cypress drops changes to the config
   // unless `setupNodeEvents` returns it, and the documented setup does not.
   cy.task<ProfilerConfig | null>('qaseProfilerConfig', null, { log: false }).then((config) => {
+    capturingLogs = config?.captureLogs === true;
     if (!config?.enabled) {
       return;
     }
@@ -80,6 +129,13 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  capturingLogs = false;
+  const captured = logs;
+  logs = { stdout: '', stderr: '' };
+  if (captured.stdout || captured.stderr) {
+    cy.task('qaseLogs', captured, { log: false });
+  }
+
   const requests = recorded;
   recorded = [];
   for (const request of requests) {

@@ -8,6 +8,7 @@ const upstream = {
   startTestRun: jest.fn(),
   addTestResult: jest.fn(async (_result: any) => undefined),
   publish: jest.fn(async () => undefined),
+  isCaptureLogs: jest.fn(() => false),
 };
 
 jest.mock('qase-javascript-commons', () => {
@@ -43,10 +44,12 @@ const runItem = (
     scriptError?: Error;
     assertionError?: Error;
     assertions?: { name: string; error?: Error; skipped?: boolean }[];
+    console?: { level: string; messages: unknown[] }[];
   } = {},
 ) => {
   const cursor = { iteration: opts.iteration ?? 0 };
   emitter.emit('beforeItem', null, { item, cursor });
+  for (const c of opts.console ?? []) emitter.emit('console', null, { cursor, ...c });
   if (opts.scriptError) emitter.emit('script', opts.scriptError, { item, cursor });
   if (!opts.skipRequest) {
     emitter.emit('request', opts.requestError ?? null, { item, cursor });
@@ -157,5 +160,44 @@ describe('NewmanQaseReporter result status and identity', () => {
     const second = lastResult().signature;
     expect(first).not.toBe(second);
     expect(second).toContain('bob');
+  });
+});
+
+describe('NewmanQaseReporter captureLogs', () => {
+  let emitter: EventEmitter;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    emitter = new EventEmitter();
+    new NewmanQaseReporter(emitter, {} as any, { iterationData: [] } as any);
+  });
+
+  const logOf = (result: any) => result.attachments.find((a: any) => a.file_name === 'console.log');
+
+  it('attaches the console output of a request to its result', () => {
+    upstream.isCaptureLogs.mockReturnValue(true);
+    const items = collectionWith(itemDef('first'), itemDef('second')).items;
+    runItem(emitter, items.idx(0) as Item, {
+      console: [
+        { level: 'log', messages: ['user', { id: 1 }] },
+        { level: 'warn', messages: ['slow'] },
+      ],
+    });
+    const first = lastResult();
+    runItem(emitter, items.idx(1) as Item);
+    const second = lastResult();
+
+    const log = logOf(first);
+    expect(log.mime_type).toBe('text/plain');
+    expect(log.content).toBe("[log] user { id: 1 }\n[warn] slow\n");
+    expect(log.size).toBe(Buffer.byteLength(log.content));
+    expect(logOf(second)).toBeUndefined();
+  });
+
+  it('attaches nothing when captureLogs is off', () => {
+    upstream.isCaptureLogs.mockReturnValue(false);
+    const item = collectionWith(itemDef('first')).items.idx(0) as Item;
+    runItem(emitter, item, { console: [{ level: 'log', messages: ['hidden'] }] });
+    expect(logOf(lastResult())).toBeUndefined();
   });
 });

@@ -114,6 +114,25 @@ describe('ResultBuilder.build', () => {
     expect(result.message).toBe('Runtime exception');
   });
 
+  it('attaches recorded console output as stdout.log and stderr.log', () => {
+    const meta = MetadataApplier.empty();
+    meta.attachments = [{ file_name: 'shot.png' } as any];
+    meta.stdout = 'hello\n';
+    meta.stderr = 'oops\n';
+    const result = ResultBuilder.build({ value: baseValue, path: '/x.ts', metadata: meta, profilerSteps: [] });
+    expect(result.attachments.map((a) => [a.file_name, a.content])).toEqual([
+      ['shot.png', undefined],
+      ['stdout.log', 'hello\n'],
+      ['stderr.log', 'oops\n'],
+    ]);
+    expect(result.attachments[1]!.size).toBe(6);
+  });
+
+  it('attaches no log when the test wrote nothing', () => {
+    const result = ResultBuilder.build({ value: baseValue, path: '/x.ts', metadata: MetadataApplier.empty(), profilerSteps: [] });
+    expect(result.attachments).toEqual([]);
+  });
+
   it('marks the result as muted when metadata.mute is true', () => {
     const meta = MetadataApplier.empty();
     meta.mute = true;

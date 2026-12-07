@@ -76,6 +76,18 @@ export class ResultBuilder {
     } as Attachment));
 
     attachments.push(...(metadata?.attachments ?? []));
+    for (const stream of ['stdout', 'stderr'] as const) {
+      const content = metadata?.logs?.[stream];
+      if (!content) continue;
+      attachments.push({
+        id: uuidv4(),
+        file_name: `${stream}.log`,
+        mime_type: 'text/plain',
+        file_path: null,
+        content,
+        size: Buffer.byteLength(content),
+      } as Attachment);
+    }
 
     let relations = {};
     if (test.parent !== undefined) {

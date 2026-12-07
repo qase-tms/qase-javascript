@@ -17,7 +17,7 @@ jest.mock('../src/metadataChannel', () => {
     step: jest.fn(),
     attachment: jest.fn(),
   };
-  return { MetadataWriter: jest.fn(() => writer), writer };
+  return { MetadataWriter: jest.fn(() => writer), sharedWriter: writer, writer };
 });
 
 jest.mock('qase-javascript-commons', () => ({

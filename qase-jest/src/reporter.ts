@@ -16,6 +16,9 @@ import { MetadataApplier } from './modules/metadataApplier';
 import { ProfilerTracker } from './modules/profilerTracker';
 import { ResultBuilder } from './modules/resultBuilder';
 
+// Resolved next to this file, so it is the built `console.js` in the package.
+const CONSOLE_SETUP = require.resolve('./console');
+
 export type JestQaseOptionsType = ConfigType;
 
 const STATUS_MAP: Record<Status, TestStatusEnum> = {
@@ -49,6 +52,8 @@ export class JestQaseReporter implements Reporter {
   private projectsRunningFile = new Map<string, Set<string>>();
   private fileLevelRuns = new Set<string>();
   private reportedTests = new Set<string>();
+  private readonly captureLogs: boolean;
+  private consoleSetupMissing = false;
 
   public constructor(
     _: Config.GlobalConfig,
@@ -74,6 +79,7 @@ export class JestQaseReporter implements Reporter {
       : null;
     this.profilerTracker = new ProfilerTracker(profiler);
     this.metadataReader = new MetadataReader();
+    this.captureLogs = this.reporter.isCaptureLogs();
   }
 
   public onRunStart() {
@@ -84,6 +90,7 @@ export class JestQaseReporter implements Reporter {
   public onTestFileStart(test: Test) {
     const { config } = test.context;
     this.projectKeys.set(config.id, this.metadataReader.tagProject(config));
+    if (this.captureLogs) this.addConsoleCapture(config);
 
     const running = this.projectsRunningFile.get(test.path) ?? new Set<string>();
     running.add(config.id);
@@ -92,6 +99,23 @@ export class JestQaseReporter implements Reporter {
       for (const project of running) {
         this.fileLevelRuns.add(runKey(project, test.path));
       }
+    }
+  }
+
+  /**
+   * Console output is recorded in the worker by a setup file. It is added to the project's
+   * `setupFilesAfterEnv` here, the same way `tagProject` reaches the worker through `globals`.
+   */
+  private addConsoleCapture(config: { setupFilesAfterEnv: readonly string[] }) {
+    if (config.setupFilesAfterEnv.includes(CONSOLE_SETUP)) return;
+    try {
+      (config.setupFilesAfterEnv as string[]).push(CONSOLE_SETUP);
+    } catch {
+      if (this.consoleSetupMissing) return;
+      this.consoleSetupMissing = true;
+      console.warn(
+        "qase: captureLogs could not set up console capture; add 'jest-qase-reporter/console' to setupFilesAfterEnv.",
+      );
     }
   }
 

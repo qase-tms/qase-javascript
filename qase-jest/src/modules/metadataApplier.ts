@@ -18,6 +18,8 @@ export class MetadataApplier {
       tags: [],
       steps: [],
       attachments: [],
+      stdout: '',
+      stderr: '',
     };
   }
 
@@ -63,6 +65,10 @@ export class MetadataApplier {
 
   applyMute(): void {
     this.metadata.mute = true;
+  }
+
+  applyOutput(stream: 'stdout' | 'stderr', text: string): void {
+    this.metadata[stream] += text;
   }
 
   applyAttachment(attachment: Attachment): void {

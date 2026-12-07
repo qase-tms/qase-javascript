@@ -7,6 +7,7 @@ const reporterMock = {
   startTestRun: jest.fn(),
   publish: jest.fn().mockResolvedValue(undefined),
   addTestResult: jest.fn().mockResolvedValue(undefined),
+  isCaptureLogs: jest.fn(() => false),
 };
 
 jest.mock('qase-javascript-commons', () => {
@@ -199,5 +200,44 @@ describe('VitestQaseReporter', () => {
       });
       await expect(reporter.onTestCaseResult?.(tc)).resolves.not.toThrow();
     });
+  });
+});
+
+describe('VitestQaseReporter captureLogs', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  const log = (taskId: string | undefined, type: 'stdout' | 'stderr', content: string) =>
+    ({ taskId, type, content, time: 0, size: content.length }) as any;
+
+  it('attaches the console output of each test, including output that arrives after the result', async () => {
+    reporterMock.isCaptureLogs.mockReturnValue(true);
+    const reporter = new VitestQaseReporter();
+    reporter.onUserConsoleLog?.(log('a', 'stdout', 'before\n'));
+    await reporter.onTestCaseResult?.(mkTestCase({ id: 'a' }));
+    await reporter.onTestCaseResult?.(mkTestCase({ id: 'b' }));
+    reporter.onUserConsoleLog?.(log('a', 'stderr', 'late error\n'));
+    reporter.onUserConsoleLog?.(log(undefined, 'stdout', 'module scope\n'));
+    expect(reporterMock.addTestResult).not.toHaveBeenCalled();
+
+    await reporter.onTestRunEnd?.();
+
+    const [a, b] = reporterMock.addTestResult.mock.calls.map(([r]: any) => r);
+    expect(a.attachments.map((x: any) => [x.file_name, x.content])).toEqual([
+      ['stdout.log', 'before\n'],
+      ['stderr.log', 'late error\n'],
+    ]);
+    expect(b.attachments).toEqual([]);
+    expect(reporterMock.publish).toHaveBeenCalled();
+  });
+
+  it('sends results right away and attaches nothing when captureLogs is off', async () => {
+    reporterMock.isCaptureLogs.mockReturnValue(false);
+    const reporter = new VitestQaseReporter();
+    reporter.onUserConsoleLog?.(log('a', 'stdout', 'ignored\n'));
+    await reporter.onTestCaseResult?.(mkTestCase({ id: 'a' }));
+    expect(reporterMock.addTestResult).toHaveBeenCalledTimes(1);
+    expect(reporterMock.addTestResult.mock.calls[0]![0].attachments).toEqual([]);
   });
 });

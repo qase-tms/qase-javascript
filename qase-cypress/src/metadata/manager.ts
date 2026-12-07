@@ -125,6 +125,13 @@ export class MetadataManager {
     this.setMetadata(metadata);
   }
 
+  public static addLogs(logs: { stdout: string; stderr: string }): void {
+    const metadata = this.getMetadata() ?? {};
+    const current = metadata.logs ?? { stdout: '', stderr: '' };
+    metadata.logs = { stdout: current.stdout + logs.stdout, stderr: current.stderr + logs.stderr };
+    this.setMetadata(metadata);
+  }
+
   public static addNetworkRequest(data: NetworkRequestData): void {
     const metadata = this.getMetadata() ?? {};
     if (!metadata.networkRequests) {

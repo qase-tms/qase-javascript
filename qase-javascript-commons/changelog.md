@@ -1,3 +1,9 @@
+## 2.10.1
+
+### Changed
+
+- The warning that `captureLogs` is not supported by a reporter is removed: every reporter now captures console output. The README lists what each reporter captures.
+
 ## 2.10.0
 
 ### Added

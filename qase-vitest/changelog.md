@@ -1,3 +1,9 @@
+# vitest-qase-reporter@1.9.0
+
+## Added
+
+- With `captureLogs`, a test's `console.*` output is attached to its result as `stdout.log` and `stderr.log`. Vitest may report a test's output after its result, so with `captureLogs` results are sent when the run ends rather than as tests finish. Requires `qase-javascript-commons` 2.10.1.
+
 # vitest-qase-reporter@1.8.0
 
 ## Added

@@ -23,6 +23,12 @@ describe('MetadataManager', () => {
   const starts = () =>
     (MetadataManager.getMetadata()?.steps ?? []).filter((s): s is StepStart => 'name' in s);
 
+  it('appends the browser logs of a test sent in several tasks', () => {
+    MetadataManager.addLogs({ stdout: 'a\n', stderr: '' });
+    MetadataManager.addLogs({ stdout: 'b\n', stderr: 'e\n' });
+    expect(MetadataManager.getMetadata()?.logs).toEqual({ stdout: 'a\nb\n', stderr: 'e\n' });
+  });
+
   it('keeps a step whose name repeats the first step name', () => {
     MetadataManager.addStepStart('Same');
     MetadataManager.addStepEnd('passed');

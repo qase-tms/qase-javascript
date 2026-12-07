@@ -66,9 +66,9 @@ describe('plugin registration', () => {
 
   // Changes to config.env are dropped unless setupNodeEvents returns the config, so the
   // support file asks for the profiler settings through a task.
-  const profilerTask = (profilers: string[], skip?: string[]) => {
+  const profilerTask = (profilers: string[], skip?: string[], captureLogs?: boolean) => {
     // Modules are reset before each test; take the mock the plugin will load.
-    require('qase-javascript-commons').composeOptions.mockReturnValueOnce({ profilers, networkProfiler: { skip_domains: skip } });
+    require('qase-javascript-commons').composeOptions.mockReturnValueOnce({ profilers, networkProfiler: { skip_domains: skip }, captureLogs });
     const tasks: Record<string, Function> = {};
     const on = jest.fn((event: string, handlers: Record<string, Function>) => {
       if (event === 'task') Object.assign(tasks, handlers);
@@ -78,11 +78,15 @@ describe('plugin registration', () => {
   };
 
   it('tells the support file to profile when the network profiler is on', () => {
-    expect(profilerTask(['network'], ['analytics.test'])).toEqual({ enabled: true, skipDomains: ['analytics.test'] });
+    expect(profilerTask(['network'], ['analytics.test'])).toEqual({ enabled: true, skipDomains: ['analytics.test'], captureLogs: false });
   });
 
   it('tells the support file not to profile otherwise', () => {
-    expect(profilerTask([])).toEqual({ enabled: false, skipDomains: [] });
+    expect(profilerTask([])).toEqual({ enabled: false, skipDomains: [], captureLogs: false });
+  });
+
+  it('tells the support file to capture logs when captureLogs is on', () => {
+    expect(profilerTask([], [], true)).toEqual({ enabled: false, skipDomains: [], captureLogs: true });
   });
 
   // With `reporter: 'cypress-qase-reporter'` Cypress passes the options unwrapped.

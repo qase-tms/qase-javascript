@@ -247,6 +247,22 @@ export QASE_LOGGING_FILE=true      # Enable file output
 export QASE_TESTOPS_SHOW_PUBLIC_REPORT_LINK=true
 ```
 
+## Capturing Console Output
+
+With `captureLogs` (`QASE_CAPTURE_LOGS=true`), what a test writes to the console is attached to its result as `stdout.log` and `stderr.log` (`console.log` for Newman). Tests that write nothing get no attachment, and output written outside a test (module scope, `beforeAll`) is not attached.
+
+| Reporter | What is captured | Limits |
+|---|---|---|
+| Playwright | `stdout` and `stderr` of the test | |
+| Mocha | `stdout` and `stderr` of the test | |
+| Jest | `console.*` calls of the test, including `test.concurrent` | The reporter adds its setup file to `setupFilesAfterEnv`; if the config cannot be changed, add `jest-qase-reporter/console` there yourself |
+| Vitest | `console.*` calls of the test | Results are sent at the end of the run instead of as tests finish |
+| CucumberJS | `stdout` and `stderr` of the scenario; output of other formatters is left out | Not captured with `--parallel` |
+| WebdriverIO | `stdout` and `stderr` of the test in its worker; output of other reporters is left out | |
+| TestCafe | `stdout` and `stderr` of the test; output of other reporters is left out | Not captured with `concurrency` above 1 |
+| Cypress | `cy.log`, and `console.*` of the spec and of the application under test, in the browser | Not the Node.js output of the Cypress process |
+| Newman | `console.*` calls of the request's scripts, one line per call with its level | |
+
 ## Multi-Project Support
 
 The multi-project feature allows you to send test results to multiple Qase projects simultaneously, with different test case IDs for each project. This is useful when:

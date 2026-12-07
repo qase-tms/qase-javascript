@@ -17,9 +17,6 @@ import { ReporterFactory } from './qase/reporter-factory';
 import { StatusProcessor } from './qase/status-processor';
 import { FallbackCoordinator } from './reporters/shared/fallback-coordinator';
 
-// captureLogs is implemented in the reporters themselves; the others would ignore it silently.
-const CAPTURE_LOGS_REPORTERS = new Set(['playwright-qase-reporter', 'mocha-qase-reporter']);
-
 /**
  * @type {Record<TestStatusEnum, (test: TestResultType) => string>}
  */
@@ -83,12 +80,6 @@ export class QaseReporter implements ReporterInterface {
     this.logger.logDebug(
       `Config: ${JSON.stringify(sanitizeOptionsForLog(resolved.composed))}`,
     );
-
-    if (this.captureLogs && !CAPTURE_LOGS_REPORTERS.has(options.reporterName)) {
-      this.logger.log(
-        `captureLogs is not supported by ${options.reporterName}; console output will not be attached to results.`,
-      );
-    }
 
     const hostData = getHostInfo(options.frameworkPackage, options.reporterName);
     this.logger.logDebug(`Host data: ${JSON.stringify(hostData)}`);

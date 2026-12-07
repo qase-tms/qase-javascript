@@ -25,6 +25,7 @@ import { IpcBridge } from './ipc';
 import { CommandTracker } from './command-tracker';
 import { ResultFinalizer } from './finalizer';
 import { QaseReporterOptions } from './options';
+import { OutputCapture } from './output-capture';
 import {
   AddAttachmentEventArgs,
   AddCommentEventArgs,
@@ -65,6 +66,7 @@ export default class WDIOQaseReporter extends WDIOReporter {
   private commandTracker: CommandTracker;
 
   private finalizer: ResultFinalizer;
+  private output: OutputCapture | null = null;
 
   /**
    * @type {boolean}
@@ -119,6 +121,10 @@ export default class WDIOQaseReporter extends WDIOReporter {
     this._options = Object.assign(new QaseReporterOptions(), options);
     this.commandTracker = new CommandTracker(this.lifecycle, this.storage, this._options, this.profiler);
     this.finalizer = new ResultFinalizer(this.storage, this.reporter, this.commandTracker, this.ipc);
+
+    if (this.reporter.isCaptureLogs()) {
+      this.output = new OutputCapture();
+    }
 
     this.registerListeners();
   }
@@ -282,6 +288,8 @@ export default class WDIOQaseReporter extends WDIOReporter {
   }
 
   private async _endTest(status: TestStatusEnum, err: CompoundError | null, end_time: number = Date.now().valueOf() / 1000) {
+    const logs = this.output?.finish() ?? [];
+    if (logs.length > 0) this.storage.getCurrentTest()?.attachments.push(...logs);
     await this.finalizer.finalize(status, err, end_time);
   }
 
@@ -347,6 +355,7 @@ export default class WDIOQaseReporter extends WDIOReporter {
 
   private _startTest(title: string, cid: string, start_time: number = Date.now().valueOf() / 1000) {
     this.lifecycle.startTest(title, cid, start_time);
+    this.output?.start();
   }
 
   private _startStep(title: string) {

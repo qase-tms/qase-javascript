@@ -21,6 +21,7 @@ import { ProfilerTracker } from './modules/profilerTracker';
 import { BrowserNameResolver } from './modules/browserNameResolver';
 import { ResultBuilder } from './modules/resultBuilder';
 import { currentTestRunId } from './modules/testRunContext';
+import { OutputCapture } from './modules/outputCapture';
 
 export type { TestRunInfoType };
 
@@ -50,6 +51,7 @@ export class TestcafeQaseReporter {
   private readonly startTimes = new Map<string, number>();
   private testBeginTime: number = Date.now();
   private profilerTracker: ProfilerTracker;
+  private output: OutputCapture | null = null;
   private userAgents: string[] = [];
   private browserOptions: ReporterOptionsType['browser'];
 
@@ -81,6 +83,9 @@ export class TestcafeQaseReporter {
       profiler.enable();
     }
     this.profilerTracker = new ProfilerTracker(profiler);
+    if (this.reporter.isCaptureLogs()) {
+      this.output = new OutputCapture((message) => console.warn(`qase: ${message}`));
+    }
 
     // @ts-expect-error - global.Qase is dynamically added at runtime
     global.Qase = new Qase(this);
@@ -150,6 +155,7 @@ export class TestcafeQaseReporter {
       this.startTimes.set(testStartInfo.testId, new Date(testStartInfo.startTime).getTime());
     }
     this.profilerTracker.onTestStart();
+    this.output?.start();
   };
 
   /**
@@ -165,6 +171,7 @@ export class TestcafeQaseReporter {
     formatError: (error: unknown, prefix: string) => string,
   ) => {
     const metadata = MetadataParser.parse(meta);
+    const logs = this.output?.finish() ?? [];
     const { steps, attachments } = this.takeRecorded(testRunInfo);
     const testBeginTime = (testRunInfo.testId && this.startTimes.get(testRunInfo.testId)) || this.testBeginTime;
     if (testRunInfo.testId) {
@@ -188,7 +195,7 @@ export class TestcafeQaseReporter {
       metadata,
       formatError,
       steps,
-      attachments,
+      attachments: [...attachments, ...logs],
       profilerSteps,
       testBeginTime,
       browserName,

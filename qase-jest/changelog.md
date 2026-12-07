@@ -1,3 +1,9 @@
+# jest-qase-reporter@2.9.0
+
+## Added
+
+- With `captureLogs`, a test's `console.*` output is attached to its result as `stdout.log` and `stderr.log`, including for `test.concurrent`. The reporter adds its setup file to `setupFilesAfterEnv` itself; if the config cannot be changed, it says so and `jest-qase-reporter/console` can be added there by hand. Jest still shows where each message was logged. Requires `qase-javascript-commons` 2.10.1.
+
 # jest-qase-reporter@2.8.2
 
 ## Fixed

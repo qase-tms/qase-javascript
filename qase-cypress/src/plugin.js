@@ -3,12 +3,14 @@ const { ConfigLoader, composeOptions } = require('qase-javascript-commons');
 const { configSchema } = require('./configSchema');
 
 module.exports = function (on, config) {
-  const profiler = { enabled: false, skipDomains: [] };
+  // Also carries `captureLogs`, read by the support file through the same task.
+  const profiler = { enabled: false, skipDomains: [], captureLogs: false };
   try {
     const configLoader = new ConfigLoader(configSchema);
     const qaseConfig = configLoader.load();
     const reporterOptions = resolveUserOptions(config.reporterOptions);
     const composed = composeOptions(reporterOptions, qaseConfig);
+    profiler.captureLogs = composed.captureLogs === true || process.env.QASE_CAPTURE_LOGS === 'true';
     if (composed.profilers?.includes('network')) {
       profiler.enabled = true;
       profiler.skipDomains = composed.networkProfiler?.skip_domains ?? [];

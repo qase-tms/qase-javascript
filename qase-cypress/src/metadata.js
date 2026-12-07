@@ -100,6 +100,13 @@ module.exports = function(on) {
   });
 
   on('task', {
+    qaseLogs(logs) {
+      MetadataManager.addLogs(logs);
+      return null;
+    },
+  });
+
+  on('task', {
     qaseNetworkRequest(data) {
       MetadataManager.addNetworkRequest(data);
       return null;
