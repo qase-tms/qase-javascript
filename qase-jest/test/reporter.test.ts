@@ -9,6 +9,7 @@ const reporterMock = {
   startTestRun: jest.fn(),
   addTestResult: jest.fn().mockResolvedValue(undefined),
   publish: jest.fn().mockResolvedValue(undefined),
+  isCaptureLogs: jest.fn(() => false),
 };
 
 jest.mock('qase-javascript-commons', () => {
@@ -86,6 +87,37 @@ describe('JestQaseReporter', () => {
       expect(process.env[METADATA_DIR_ENV]).toBe(dir);
       expect(existsSync(dir)).toBe(true);
       expect((reporter as any).profilerTracker).toBeDefined();
+    });
+  });
+
+  describe('captureLogs', () => {
+    const consoleSetup = require.resolve('../src/console');
+
+    it('adds the console setup file to each project once when captureLogs is on', () => {
+      reporterMock.isCaptureLogs.mockReturnValueOnce(true);
+      const capturing = new JestQaseReporter({} as any, {} as any, undefined);
+      const config = { id: 'p', globals: {}, setupFilesAfterEnv: ['/user/setup.js'] };
+      capturing.onTestFileStart({ path: '/a.test.js', context: { config } } as any);
+      capturing.onTestFileStart({ path: '/b.test.js', context: { config } } as any);
+      expect(config.setupFilesAfterEnv).toEqual(['/user/setup.js', consoleSetup]);
+    });
+
+    it('leaves the project config alone when captureLogs is off', () => {
+      const config = { id: 'p', globals: {}, setupFilesAfterEnv: [] as string[] };
+      reporter.onTestFileStart({ path: '/a.test.js', context: { config } } as any);
+      expect(config.setupFilesAfterEnv).toEqual([]);
+    });
+
+    it('warns once when the setup file cannot be added', () => {
+      reporterMock.isCaptureLogs.mockReturnValueOnce(true);
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const capturing = new JestQaseReporter({} as any, {} as any, undefined);
+      const config = { id: 'p', globals: {}, setupFilesAfterEnv: Object.freeze([]) };
+      capturing.onTestFileStart({ path: '/a.test.js', context: { config } } as any);
+      capturing.onTestFileStart({ path: '/b.test.js', context: { config } } as any);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0]![0])).toContain('jest-qase-reporter/console');
+      warn.mockRestore();
     });
   });
 

@@ -1,3 +1,10 @@
+## 2.10.1
+
+### Changed
+
+- The warning that `captureLogs` is not supported by a reporter is removed: every reporter now captures console output. The README lists what each reporter captures.
+- With `captureLogs` on in `testops` or `testops_multi` mode, the reporter logs a reminder that console output is uploaded to Qase unmasked, so secrets the tests print end up in attachments. It is logged once per run, not once per worker process. The README section on captured output carries the same warning.
+
 ## 2.10.0
 
 ### Added

@@ -1,3 +1,9 @@
+# testcafe-reporter-qase@2.9.0
+
+## Added
+
+- With `captureLogs`, what a test writes to stdout and stderr is attached to its result as `stdout.log` and `stderr.log`. Output of other reporters (spec, list, …) is left out. With `concurrency` above 1 tests overlap, so nothing is captured and a warning is logged. Requires `qase-javascript-commons` 2.10.1.
+
 # testcafe-reporter-qase@2.8.3
 
 ## Fixed

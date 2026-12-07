@@ -42,7 +42,7 @@ All configuration options are listed in the table below:
 | Environment                                                                                                           | `environment`              | `QASE_ENVIRONMENT`              | undefined                              | No       | Any string                 |
 | Root suite                                                                                                            | `rootSuite`                | `QASE_ROOT_SUITE`               | undefined                               | No       | Any string                 |
 | Enable debug logs                                                                                                     | `debug`                    | `QASE_DEBUG`                    | `False`                                 | No       | `True`, `False`            |
-| Enable capture logs from `stdout` and `stderr`                                                                        | `captureLogs`              | `QASE_CAPTURE_LOGS`             | `False`                                 | No       | `True`, `False`            |
+| Enable capture logs from `stdout` and `stderr` (uploaded unmasked, see [Capturing Console Output](#capturing-console-output)) | `captureLogs`              | `QASE_CAPTURE_LOGS`             | `False`                                 | No       | `True`, `False`            |
 | Map test result statuses to different values (format: `fromStatus=toStatus`)                                          | `statusMapping`                     | `QASE_STATUS_MAPPING`                    | undefined                               | No       | Object mapping statuses (e.g., `{"invalid": "failed", "skipped": "passed"}`) |
 | Profilers to enable, in reporters that support them (Cypress, Jest, Playwright, TestCafe, WebdriverIO)                | `profilers`                | N/A                             | `[]`                                    | No       | `["network"]`              |
 | Domains the network profiler does not record                                                                          | `networkProfiler.skip_domains` | N/A                         | `[]`                                    | No       | Array of strings           |
@@ -246,6 +246,25 @@ export QASE_LOGGING_FILE=true      # Enable file output
 # Enable public report link generation
 export QASE_TESTOPS_SHOW_PUBLIC_REPORT_LINK=true
 ```
+
+## Capturing Console Output
+
+With `captureLogs` (`QASE_CAPTURE_LOGS=true`), what a test writes to the console is attached to its result as `stdout.log` and `stderr.log` (`console.log` for Newman). Tests that write nothing get no attachment, and output written outside a test (module scope, `beforeAll`) is not attached.
+
+> [!WARNING]
+> Captured output is uploaded to Qase as is; it is not masked. If your tests or the application under test print secrets such as API tokens, passwords, session cookies or personal data, they end up in Qase attachments, visible to everyone with access to the project. Keep secrets out of console output, or leave `captureLogs` off. The reporter logs a reminder when `captureLogs` is on in `testops` mode.
+
+| Reporter | What is captured | Limits |
+|---|---|---|
+| Playwright | `stdout` and `stderr` of the test | |
+| Mocha | `stdout` and `stderr` of the test | |
+| Jest | `console.*` calls of the test, including `test.concurrent` | The reporter adds its setup file to `setupFilesAfterEnv`; if the config cannot be changed, add `jest-qase-reporter/console` there yourself |
+| Vitest | `console.*` calls of the test | Results are sent at the end of the run instead of as tests finish |
+| CucumberJS | `stdout` and `stderr` of the scenario; output of other formatters is left out | Not captured with `--parallel` |
+| WebdriverIO | `stdout` and `stderr` of the test in its worker; output of other reporters is left out | |
+| TestCafe | `stdout` and `stderr` of the test; output of other reporters is left out | Not captured with `concurrency` above 1 |
+| Cypress | `cy.log`, and `console.*` of the spec and of the application under test, in the browser | Not the Node.js output of the Cypress process |
+| Newman | `console.*` calls of the request's scripts, one line per call with its level | |
 
 ## Multi-Project Support
 

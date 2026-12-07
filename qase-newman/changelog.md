@@ -1,3 +1,9 @@
+# newman-reporter-qase@2.6.0
+
+## Added
+
+- With `captureLogs`, the `console.*` output of a request's pre-request and test scripts is attached to its result as `console.log`, one line per call with its level (`[log]`, `[warn]`, …). Requires `qase-javascript-commons` 2.10.1.
+
 # newman-reporter-qase@2.5.0
 
 ## Added

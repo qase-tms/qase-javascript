@@ -9,6 +9,7 @@ const reporterMock = {
   startTestRun: jest.fn(),
   addTestResult: jest.fn().mockResolvedValue(undefined),
   publish: jest.fn().mockResolvedValue(undefined),
+  isCaptureLogs: jest.fn(() => false),
 };
 
 jest.mock('qase-javascript-commons', () => ({

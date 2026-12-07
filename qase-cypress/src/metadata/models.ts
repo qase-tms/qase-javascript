@@ -26,6 +26,8 @@ export interface Metadata {
   attachments?: Attachment[];
   stepAttachments?: Record<string, Attachment[]>;
   networkRequests?: NetworkRequestData[];
+  /** Console output of the test, recorded in the browser when `captureLogs` is on. */
+  logs?: { stdout: string; stderr: string };
 }
 
 export interface StepStart {

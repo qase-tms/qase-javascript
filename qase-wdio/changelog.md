@@ -1,3 +1,9 @@
+# wdio-qase-reporter@1.10.0
+
+## Added
+
+- With `captureLogs`, what a test (or Cucumber scenario) writes to stdout and stderr in its worker is attached to its result as `stdout.log` and `stderr.log`. Output of other WebdriverIO reporters is left out. Requires `qase-javascript-commons` 2.10.1.
+
 # wdio-qase-reporter@1.9.0
 
 ## Added

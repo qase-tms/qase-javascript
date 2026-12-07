@@ -81,6 +81,14 @@ describe('MetadataApplier', () => {
     expect(applier.get().mute).toBe(true);
   });
 
+  it('applyOutput appends to the stream it is given', () => {
+    applier.applyOutput('stdout', 'a\n');
+    applier.applyOutput('stderr', 'e\n');
+    applier.applyOutput('stdout', 'b\n');
+    expect(applier.get().stdout).toBe('a\nb\n');
+    expect(applier.get().stderr).toBe('e\n');
+  });
+
   it('applyAttachment pushes attachment', () => {
     const a1 = { file_name: 'a' } as any;
     const a2 = { file_name: 'b' } as any;

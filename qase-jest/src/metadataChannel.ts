@@ -164,6 +164,10 @@ export class MetadataWriter {
     this.apply((m) => m.applyAttachment(attachment));
   }
 
+  output(stream: 'stdout' | 'stderr', text: string): void {
+    this.apply((m) => m.applyOutput(stream, text));
+  }
+
   private apply(change: (applier: MetadataApplier) => void): void {
     // Without the reporter (or outside a test, e.g. in beforeAll) there is no result to attach to.
     if (!this.dir) return;
@@ -189,6 +193,12 @@ export class MetadataWriter {
     }
   }
 }
+
+/**
+ * The writer of this test file. `qase.*` calls and the console capture must share it: each
+ * writer keeps its own copy of a test's metadata and would overwrite the other's file.
+ */
+export const sharedWriter = new MetadataWriter();
 
 /**
  * Owns the metadata directory and reads each test's metadata in the reporter process.

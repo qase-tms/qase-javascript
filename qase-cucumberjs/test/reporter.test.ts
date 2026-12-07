@@ -9,12 +9,14 @@ interface QaseReporterMock {
   addTestResult: jest.Mock;
   publish: jest.Mock;
   startTestRun: jest.Mock;
+  isCaptureLogs: jest.Mock;
 }
 
 const qaseReporterMock: QaseReporterMock = {
   addTestResult: jest.fn(),
   publish: jest.fn().mockResolvedValue(undefined),
   startTestRun: jest.fn(),
+  isCaptureLogs: jest.fn(() => false),
 };
 
 const storageMock = {

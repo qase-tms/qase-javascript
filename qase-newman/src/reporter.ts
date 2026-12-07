@@ -1,5 +1,6 @@
 import { EventEmitter } from 'events';
 import { randomUUID } from 'crypto';
+import { format } from 'util';
 
 import { configSchema } from './configSchema';
 import semver from 'semver';
@@ -28,6 +29,12 @@ import { ResultBuilder } from './modules/resultBuilder';
 
 export type NewmanQaseOptionsType = ConfigType;
 
+// What newman passes with the `console` event; @types/newman does not describe it.
+interface NewmanConsoleExecution {
+  level: string;
+  messages: unknown[];
+}
+
 // What newman passes with the `assertion` event; @types/newman does not describe it.
 interface NewmanAssertionExecution extends NewmanRunExecution {
   assertion?: string;
@@ -55,6 +62,9 @@ export class NewmanQaseReporter {
   private pendingResultMap = new Map<string, TestResultType>();
   private timerMap = new Map<string, number>();
   private requestedItems = new Set<string>();
+  private consoleLogs = new Map<string, string[]>();
+  // Newman runs one item at a time, so console output belongs to the item that started last.
+  private currentItemId: string | undefined;
   private readonly parameters: Record<string, string>[];
   private autoCollectParams: boolean;
 
@@ -94,6 +104,14 @@ export class NewmanQaseReporter {
       this.pendingResultMap.set(item.id, pending);
       this.timerMap.set(item.id, Date.now());
       this.requestedItems.delete(item.id);
+      this.currentItemId = item.id;
+    });
+
+    runner.on('console', (_err: Error | undefined, exec: NewmanConsoleExecution) => {
+      if (!this.reporter.isCaptureLogs() || this.currentItemId === undefined) return;
+      const lines = this.consoleLogs.get(this.currentItemId) ?? [];
+      lines.push(`[${exec.level}] ${format(...exec.messages)}`);
+      this.consoleLogs.set(this.currentItemId, lines);
     });
 
     runner.on('assertion', (err: Error | undefined, exec: NewmanAssertionExecution) => {
@@ -144,11 +162,25 @@ export class NewmanQaseReporter {
         const ids = MetadataExtractor.getCaseIds(item.events);
         pending.signature = generateSignature(ids, [...suites, item.name], pending.params);
       }
+      const logs = this.consoleLogs.get(item.id);
+      if (logs) {
+        const content = logs.join('\n') + '\n';
+        pending.attachments.push({
+          id: randomUUID(),
+          file_name: 'console.log',
+          mime_type: 'text/plain',
+          file_path: null,
+          content,
+          size: Buffer.byteLength(content),
+        });
+      }
       void this.reporter.addTestResult(pending);
 
       this.timerMap.delete(item.id);
       this.pendingResultMap.delete(item.id);
       this.requestedItems.delete(item.id);
+      this.consoleLogs.delete(item.id);
+      if (this.currentItemId === item.id) this.currentItemId = undefined;
     });
 
     runner.on('beforeDone', () => {

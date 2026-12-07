@@ -13,6 +13,7 @@ import {
 } from 'qase-javascript-commons';
 import { NetworkProfiler } from 'qase-javascript-commons/profilers';
 import { Storage } from './storage';
+import { OutputCapture } from './modules/outputCapture';
 
 export type CucumberQaseOptionsType = IFormatterOptions & {
   qase?: ConfigType;
@@ -41,6 +42,8 @@ export class CucumberQaseReporter extends Formatter {
    * @private
    */
   private eventBroadcaster: EventEmitter;
+
+  private output: OutputCapture | null = null;
 
   /**
    * @param {CucumberQaseOptionsType} options
@@ -74,6 +77,9 @@ export class CucumberQaseReporter extends Formatter {
 
     this.eventBroadcaster = formatterOptions.eventBroadcaster;
     this.storage = new Storage(profiler);
+    if (this.reporter.isCaptureLogs()) {
+      this.output = new OutputCapture(this.eventBroadcaster, (message) => console.warn(`qase: ${message}`));
+    }
     this.bindEventListeners();
   }
 
@@ -96,17 +102,21 @@ export class CucumberQaseReporter extends Formatter {
         this.storage.addTestCase(envelope.testCase);
       } else if (envelope.testCaseStarted) {
         this.storage.addTestCaseStarted(envelope.testCaseStarted);
+        this.output?.start(envelope.testCaseStarted.id);
       } else if (envelope.testStepStarted) {
         this.storage.addTestCaseStepStarted(envelope.testStepStarted);
       } else if (envelope.testStepFinished) {
         this.storage.addTestCaseStep(envelope.testStepFinished);
       } else if (envelope.testCaseFinished) {
+        const logs = this.output?.finish(envelope.testCaseFinished.testCaseStartedId) ?? [];
         const result =
           this.storage.convertTestCase(envelope.testCaseFinished);
 
         if (!result) {
           return;
         }
+
+        if (logs.length > 0) result.attachments.push(...logs);
 
         void this.reporter.addTestResult(result);
       }

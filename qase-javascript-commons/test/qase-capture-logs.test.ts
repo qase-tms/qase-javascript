@@ -2,44 +2,59 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { QaseReporter } from '../src/qase';
 import { Logger } from '../src/utils/logger';
 
-describe('QaseReporter captureLogs support', () => {
+describe('QaseReporter captureLogs warning', () => {
   let log: jest.SpiedFunction<Logger['log']>;
 
-  beforeEach(() => {
+  const reset = () => {
     (QaseReporter as unknown as { instance: unknown }).instance = undefined;
+    Reflect.deleteProperty(process.env, 'QASE_CAPTURE_LOGS_WARNED');
+  };
+
+  beforeEach(() => {
+    reset();
     log = jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
   });
 
   afterEach(() => {
     log.mockRestore();
-    (QaseReporter as unknown as { instance: unknown }).instance = undefined;
+    reset();
   });
 
-  const create = (reporterName: string, captureLogs: boolean) =>
+  const create = (mode: string, captureLogs: boolean) =>
     QaseReporter.getInstance({
-      mode: 'off',
+      mode,
+      fallback: 'off',
       captureLogs,
+      testops: { api: { token: 'token' }, project: 'PRJ' },
       frameworkPackage: 'test',
       frameworkName: 'test',
-      reporterName,
+      reporterName: 'test-reporter',
       logging: { console: false, file: false },
     } as never);
 
-  const warned = () =>
-    log.mock.calls.some(([message]) => message.includes('captureLogs is not supported'));
+  const warnings = () =>
+    log.mock.calls.filter(([message]) => message.includes('captureLogs is on')).length;
 
-  it('warns when a reporter that cannot capture logs is asked to', () => {
-    create('jest-qase-reporter', true);
-    expect(warned()).toBe(true);
+  it('warns that console output, secrets included, is uploaded to Qase', () => {
+    create('testops', true);
+    expect(warnings()).toBe(1);
+    expect(log.mock.calls.find(([m]) => m.includes('captureLogs is on'))?.[0]).toContain('secrets');
   });
 
-  it('does not warn for a reporter that captures logs', () => {
-    create('playwright-qase-reporter', true);
-    expect(warned()).toBe(false);
+  it('warns once per run, also when another process of the run starts the reporter', () => {
+    create('testops', true);
+    (QaseReporter as unknown as { instance: unknown }).instance = undefined;
+    create('testops', true);
+    expect(warnings()).toBe(1);
+  });
+
+  it('does not warn when the logs stay in a local report', () => {
+    create('report', true);
+    expect(warnings()).toBe(0);
   });
 
   it('does not warn when captureLogs is off', () => {
-    create('jest-qase-reporter', false);
-    expect(warned()).toBe(false);
+    create('testops', false);
+    expect(warnings()).toBe(0);
   });
 });

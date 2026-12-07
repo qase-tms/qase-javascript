@@ -162,6 +162,15 @@ describe('ResultBuilder.build', () => {
     expect(r.tags).toEqual(['api', 'smoke', 'wip']);
   });
 
+  it('attaches the browser logs of the test as stdout.log and stderr.log', () => {
+    const args = defaultArgs({
+      metadata: { ...emptyMetadata(), logs: { stdout: 'cy.log text\n', stderr: '' } },
+    });
+    const r = builder.build(args)!;
+    const logs = r.attachments.filter((a: any) => a.file_name.endsWith('.log'));
+    expect(logs.map((a: any) => [a.file_name, a.content, a.size])).toEqual([['stdout.log', 'cy.log text\n', 12]]);
+  });
+
   it('maps test.state via determineTestStatus', () => {
     const passedArgs = defaultArgs({ test: makeTest({ title: 't', state: 'passed' }) });
     expect(builder.build(passedArgs)?.execution.status).toBe(TestStatusEnum.passed);

@@ -1,3 +1,9 @@
+# cucumberjs-qase-reporter@2.8.0
+
+## Added
+
+- With `captureLogs`, what a scenario writes to stdout and stderr is attached to its result as `stdout.log` and `stderr.log`. Output of other formatters (progress, pretty) is left out. With `--parallel` scenarios run in other processes, so nothing is captured and a warning is logged. Requires `qase-javascript-commons` 2.10.1.
+
 # cucumberjs-qase-reporter@2.7.0
 
 ## Added

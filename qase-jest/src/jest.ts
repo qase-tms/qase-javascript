@@ -9,12 +9,12 @@ import {
   formatTitleWithProjectMapping,
 } from 'qase-javascript-commons';
 import { v4 as uuidv4 } from 'uuid';
-import { MetadataWriter } from './metadataChannel';
+import { sharedWriter } from './metadataChannel';
 
 /** Project code → test case IDs for multi-project (testops_multi) mode. */
 export type ProjectMapping = Record<string, number[]>;
 
-const writer = new MetadataWriter();
+const writer = sharedWriter;
 
 // Tracks the step whose body is running, so nested steps and attachments land on it. Async
 // context keeps parallel steps and concurrent tests apart.
