@@ -153,6 +153,17 @@ test('Test in nested suites', withQase(async ({ qase }) => {
 
 Assign tags to test cases. Tags help categorize and filter tests in Qase.
 
+Native Vitest tags (Vitest 4.1+, declared in the `test.tags` option of your config) are sent as Qase tags, together with tags from `qase.tags()`:
+
+```typescript
+test('Login test', { tags: ['smoke', 'auth'] }, () => {
+  // Reported with the tags "smoke" and "auth"
+  expect(true).toBe(true);
+});
+```
+
+You can also set tags with `qase.tags()`:
+
 ```typescript
 test('Login test', withQase(async ({ qase }) => {
   await qase.tags('smoke', 'regression');

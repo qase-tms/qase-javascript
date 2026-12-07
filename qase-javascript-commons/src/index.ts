@@ -10,5 +10,6 @@ export * from './utils/get-package-version';
 export * from './utils/mimeTypes';
 export * from './utils/project-mapping-utils';
 export * from './utils/signature';
+export * from './utils/tags';
 export * from './utils/test-status-utils';
 export * from './steps/step';

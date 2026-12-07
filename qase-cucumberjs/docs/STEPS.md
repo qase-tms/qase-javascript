@@ -205,7 +205,7 @@ When('I create a user with the following details:', async function(dataTable) {
 });
 ```
 
-The data table is included in the step report.
+The data table is sent as the step's input data, one `| cell | cell |` row per line.
 
 ---
 
@@ -242,6 +242,8 @@ When('I send a POST request with body:', async function(docString) {
   this.response = response;
 });
 ```
+
+The doc string is sent as the step's input data.
 
 ---
 

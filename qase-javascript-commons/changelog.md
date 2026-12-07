@@ -1,3 +1,14 @@
+## 2.10.0
+
+### Added
+
+- `normalizeTags()` and `gherkinTagsToQaseTags()` turn framework tags into Qase tags: the leading `@` is removed and repeats are dropped; the Gherkin variant also leaves out the reporters' own control tags (`@QaseID=`, `@Q-1`, `@qaseid.PROJ(1)`, `@QaseIgnore` and the other `@Qase…` tags).
+- A Gherkin step can carry its DataTable or DocString in `data`; it is sent to Qase and written to the local report as the step's input data.
+
+### Changed
+
+- A warning is logged when `captureLogs` is enabled for a reporter that does not support it. Only the Playwright and Mocha reporters capture console output; the others ignored the option without saying so.
+
 ## 2.9.13
 
 ### Fixed

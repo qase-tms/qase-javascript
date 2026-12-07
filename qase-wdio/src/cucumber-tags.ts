@@ -1,4 +1,4 @@
-import { parseProjectMappingFromTags } from 'qase-javascript-commons';
+import { gherkinTagsToQaseTags, parseProjectMappingFromTags } from 'qase-javascript-commons';
 import { filterPositiveIds } from 'qase-javascript-commons/internal';
 import { MetadataApplier } from './metadata';
 
@@ -68,12 +68,24 @@ export class CucumberTagAdapter {
       }
     }
 
+    const plainTags = gherkinTagsToQaseTags(names.filter((name) => !isControlTag(name)));
+    if (plainTags.length > 0) this.metadata.addTags({ tags: plainTags });
+
     if (ids.length > 0) this.metadata.addQaseId({ ids });
     if (Object.keys(projectMapping).length > 0) this.metadata.addProjectMapping(projectMapping);
     if (fields) this.metadata.addFields({ records: fields });
     if (parameters) this.metadata.addParameters({ records: parameters });
     if (groupParameters) this.metadata.addGroupParameters({ records: groupParameters });
   }
+}
+
+// `@Title=`, `@Suite=` and `@Tags=` are this reporter's own spellings; the `@Qase*` ones
+// are left to gherkinTagsToQaseTags.
+function isControlTag(name: string): boolean {
+  const parsed = parseTag(name);
+  if (!parsed) return false;
+  const key = parsed.key.toLowerCase();
+  return TITLE_KEYS.includes(key) || SUITE_KEYS.includes(key) || TAGS_KEYS.includes(key);
 }
 
 // Splits at the first `=` only, so values may contain `=` themselves.

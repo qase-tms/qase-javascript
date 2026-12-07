@@ -260,6 +260,19 @@ You can associate Qase test case IDs with your scenarios using tags:
 
 Put the tags above `Scenario:`; they may span several lines.
 
+### Tags
+
+Other tags above `Scenario:` are sent as Qase tags without the leading `@`. The reporter's own tags, such as `@QaseID(123)` and `@qaseid.PROJ(1)`, are not:
+
+```gherkin
+@smoke @QaseID(123)
+Scenario: Login test
+  # Reported with the tag "smoke"
+  Given I am on the login page
+```
+
+Tags written above `Feature:` are not read.
+
 The Qase reporter will automatically extract these IDs and link the test results to the corresponding test cases in Qase.
 
 ---

@@ -1,3 +1,13 @@
+# cucumberjs-qase-reporter@2.7.0
+
+## Added
+
+- Plain Gherkin tags such as `@smoke` are sent as Qase tags without the leading `@`, along with tags from `@QaseTags=`. The reporter's own tags (`@QaseID=`, `@Q-1`, `@QaseTitle=`, `@QaseIgnore` and the other `@Qase…` tags) are not sent.
+
+## Fixed
+
+- A step's DataTable or DocString is sent as the step's input data, as the documentation says. It was dropped. Requires `qase-javascript-commons` 2.10.0.
+
 # cucumberjs-qase-reporter@2.6.1
 
 ## Fixed

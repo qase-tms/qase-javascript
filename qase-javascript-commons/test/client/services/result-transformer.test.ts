@@ -229,6 +229,22 @@ describe('ResultTransformer', () => {
       expect(model.steps![0]!.data!.action).toBe('Given a user exists');
     });
 
+    it('should send a GHERKIN step\'s data as input_data', () => {
+      const result = makeResult({
+        steps: [makeStep({ step_type: StepType.GHERKIN, data: { keyword: 'Given', name: 'users', line: 3, data: '| name |' } })],
+      });
+      const model = transformer.transform(result, mockResolveHash);
+      expect(model.steps![0]!.data!.input_data).toBe('| name |');
+    });
+
+    it('should leave input_data unset for a GHERKIN step without data', () => {
+      const result = makeResult({
+        steps: [makeStep({ step_type: StepType.GHERKIN, data: { keyword: 'Given', name: 'users', line: 3 } })],
+      });
+      const model = transformer.transform(result, mockResolveHash);
+      expect(model.steps![0]!.data!.input_data).toBeUndefined();
+    });
+
     it('should transform REQUEST step', () => {
       const result = makeResult({
         steps: [

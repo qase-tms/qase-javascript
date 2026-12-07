@@ -69,6 +69,23 @@ describe('CucumberTagAdapter', () => {
     expect(addTags).toHaveBeenCalledWith({ tags: ['a', 'b', 'c'] });
   });
 
+  it('sends plain Gherkin tags as Qase tags, without control tags', () => {
+    const storage = new Storage();
+    const t = new TestResultType('t');
+    storage.push(t);
+    new CucumberTagAdapter(new MetadataApplier(storage)).applyTags([
+      { name: '@smoke' },
+      { name: '@qaseid=1' },
+      { name: '@Q-2' },
+      { name: '@title=Login' },
+      { name: '@Suite=Auth' },
+      { name: '@tags=api,smoke' },
+      { name: '@QaseMuted' },
+      { name: '@wip' },
+    ]);
+    expect(t.tags).toEqual(['api', 'smoke', 'wip']);
+  });
+
   describe('full tag set, applied to a real result', () => {
     const apply = (...names: string[]) => {
       const storage = new Storage();
@@ -128,11 +145,11 @@ describe('CucumberTagAdapter', () => {
       expect(result.title).toBe('a=b');
     });
 
-    it('leaves unrelated tags alone', () => {
+    it('sends unrelated tags as Qase tags and nothing else', () => {
       const { result } = apply('@smoke', '@wip');
       expect(result.title).toBe('scenario');
       expect(result.testops_id).toBeNull();
-      expect(result.tags).toEqual([]);
+      expect(result.tags).toEqual(['smoke', 'wip']);
     });
   });
 });

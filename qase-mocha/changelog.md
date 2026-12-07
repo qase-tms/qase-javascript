@@ -1,3 +1,9 @@
+# mocha-qase-reporter@1.8.2
+
+## Changed
+
+- Requires `qase-javascript-commons` 2.10.0, in step with the other reporters.
+
 # mocha-qase-reporter@1.8.1
 
 ## Fixed

@@ -137,4 +137,27 @@ describe('StepConverter', () => {
     const out = StepConverter.convert(pickleSteps, tc, emptyStarted, finishedMap, () => []);
     expect(out[0]?.execution.status).toBe(StepStatusEnum.failed);
   });
+
+  describe('step arguments', () => {
+    const convertWith = (argument: unknown) => {
+      const step = { ...pickleStep('p-step1', 'the users'), argument } as unknown as PickleStep;
+      const tc = { id: 'tc1', testSteps: [{ id: 's1', pickleStepId: 'p-step1' }] } as unknown as TestCase;
+      const finishedMap = new Map<string, TestStepFinished>([['s1', finished('s1', Status.PASSED)]]);
+      const [result] = StepConverter.convert([step], tc, emptyStarted, finishedMap, () => []);
+      return (result!.data as { data?: string | null }).data;
+    };
+
+    it('sends a DataTable as pipe-separated rows', () => {
+      const dataTable = { rows: [{ cells: [{ value: 'name' }, { value: 'role' }] }, { cells: [{ value: 'Ann' }, { value: 'admin' }] }] };
+      expect(convertWith({ dataTable })).toBe('| name | role |\n| Ann | admin |');
+    });
+
+    it('sends a DocString as its content', () => {
+      expect(convertWith({ docString: { content: '{"id": 1}', mediaType: 'json' } })).toBe('{"id": 1}');
+    });
+
+    it('sends no data for a step without an argument', () => {
+      expect(convertWith(undefined)).toBeNull();
+    });
+  });
 });

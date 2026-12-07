@@ -7,6 +7,7 @@ import {
   TestStepType,
   determineTestStatus,
   generateSignature,
+  normalizeTags,
   parseProjectMappingFromTitle,
 } from 'qase-javascript-commons';
 import { removeQaseIdsFromTitle } from 'qase-javascript-commons/internal';
@@ -195,7 +196,7 @@ export class ResultBuilder {
       muted: metadata.mute,
       params: metadata.parameters,
       group_params: metadata.groupParams,
-      tags: metadata.tags,
+      tags: normalizeTags([...metadata.tags, ...nativeTags(test)]),
       relations: {
         suite: {
           data: suites
@@ -292,4 +293,9 @@ function convertLogsToAttachments(
     mime_type: logMimeType,
     content,
   } as Attachment;
+}
+
+// `TestCase.tags` appeared in Playwright 1.42; older versions have no native tags.
+function nativeTags(test: TestCase): string[] {
+  return (test as { tags?: string[] }).tags ?? [];
 }

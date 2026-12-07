@@ -1,3 +1,9 @@
+# testcafe-reporter-qase@2.8.3
+
+## Fixed
+
+- Enabling `captureLogs` logs a warning that this reporter does not capture console output. The option was ignored without a message. Requires `qase-javascript-commons` 2.10.0.
+
 # testcafe-reporter-qase@2.8.2
 
 ## Fixed

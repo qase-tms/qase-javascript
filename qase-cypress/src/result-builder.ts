@@ -12,6 +12,7 @@ import {
   determineTestStatus,
   generateSignature,
   parseProjectMappingFromTags,
+  gherkinTagsToQaseTags,
   parseProjectMappingFromTitle,
 } from 'qase-javascript-commons';
 import {
@@ -97,6 +98,7 @@ export class ResultBuilder {
       ? this.stepConverter.getSteps(metadata.steps, metadata.stepAttachments ?? {})
       : [];
 
+    let gherkinTags: string[] = [];
     if (metadata?.cucumberSteps && metadata.cucumberSteps.length > 0) {
       steps.push(...this.stepConverter.convertCypressMessages(
         metadata.cucumberSteps,
@@ -107,6 +109,7 @@ export class ResultBuilder {
         const file = getFile(test.parent);
         if (file) {
           const tags = extractTags(file, test.title);
+          gherkinTags = gherkinTagsToQaseTags(tags);
           const fromTags = parseProjectMappingFromTags(tags);
           legacyIds.push(...fromTags.legacyIds);
           for (const [code, idsFromTag] of Object.entries(fromTags.projectMapping)) {
@@ -146,7 +149,7 @@ export class ResultBuilder {
       attachments,
       author: null,
       fields: metadata?.fields ?? {},
-      tags: metadata?.tags ?? [],
+      tags: [...new Set([...(metadata?.tags ?? []), ...gherkinTags])],
       message,
       muted: metadata?.mute ?? false,
       params: metadata?.parameters ?? {},

@@ -7,6 +7,7 @@ import {
   TestStepType,
   determineTestStatus,
   generateSignature,
+  normalizeTags,
   parseProjectMappingFromTitle,
 } from 'qase-javascript-commons';
 import { extractAndCleanStep, normalizeSuitePart } from 'qase-javascript-commons/internal';
@@ -117,9 +118,6 @@ export class ResultBuilder {
       if (metadata.groupParameters) {
         testResult.group_params = metadata.groupParameters;
       }
-      if (metadata.tags && metadata.tags.length > 0) {
-        testResult.tags = metadata.tags;
-      }
       if (metadata.muted) {
         testResult.muted = true;
       }
@@ -148,6 +146,8 @@ export class ResultBuilder {
     if (profilerSteps.length > 0) {
       testResult.steps = [...testResult.steps, ...profilerSteps];
     }
+
+    testResult.tags = normalizeTags([...(metadata?.tags ?? []), ...nativeTags(testCase)]);
 
     return testResult;
   }
@@ -186,4 +186,9 @@ export class ResultBuilder {
     const root = testCase.project.config.root;
     return path.relative(root, moduleId).split(path.sep).filter((part) => part.length > 0);
   }
+}
+
+// `TestCase.tags` appeared in Vitest 4.1; older versions have no native tags.
+function nativeTags(testCase: TestCase): string[] {
+  return (testCase as { tags?: string[] }).tags ?? [];
 }

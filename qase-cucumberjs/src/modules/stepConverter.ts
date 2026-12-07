@@ -33,6 +33,7 @@ export class StepConverter {
           keyword: (astNodeId !== undefined ? getKeyword(astNodeId) : undefined) ?? '',
           name: step.text,
           line: 0,
+          data: StepConverter.formatArgument(step),
         },
         execution: {
           status: STEP_STATUS_MAP[finished.testStepResult.status],
@@ -48,6 +49,20 @@ export class StepConverter {
     }
 
     return results;
+  }
+
+  /**
+   * A DataTable becomes pipe-separated rows, as written in the feature file; a DocString is
+   * sent as its content.
+   */
+  static formatArgument(step: PickleStep): string | null {
+    const table = step.argument?.dataTable;
+    if (table) {
+      return table.rows
+        .map((row) => `| ${row.cells.map((cell) => cell.value).join(' | ')} |`)
+        .join('\n');
+    }
+    return step.argument?.docString?.content ?? null;
   }
 
   /**

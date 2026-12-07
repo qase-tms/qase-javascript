@@ -4,20 +4,20 @@ This guide covers test step reporting capabilities and limitations when using Ne
 
 ---
 
-## Limitations
+## How Requests and Tests Are Reported
 
-**Newman reporter does not support programmatic test steps.** Postman collection test scripts (`pm.test()`) are reported as individual test results, not as steps within a test.
+Each **request** in the collection is reported as **one test result** in Qase. Each `pm.test()` in the request's test script becomes a **step** of that result.
 
-Unlike other Qase reporters, there is no `qase.step()` API available in Newman/Postman test scripts.
+There is no `qase.step()` API in Newman/Postman scripts: steps come only from `pm.test()` calls.
 
 ---
 
 ## What IS Reported
 
-Each `pm.test()` block in your Postman collection is reported as a **separate test result** in Qase:
+The `pm.test()` blocks of a request are reported as steps of the request's result:
 
 ```javascript
-// Each pm.test() is reported as a separate test
+// Three steps of one result
 pm.test('Status code is 200', function() {
   pm.response.to.have.status(200);
 });
@@ -33,11 +33,11 @@ pm.test('Response has user data', function() {
 });
 ```
 
-Each of these three `pm.test()` calls creates a separate test result in Qase with:
-- Test name (from the first argument to `pm.test()`)
-- Pass/fail status
-- Error message (if failed)
-- Execution time
+The request is reported as one result with three steps. Each step has:
+- The action, taken from the first argument to `pm.test()`
+- The status: passed, failed, or skipped for `pm.test.skip()`
+
+The result fails if any `pm.test()` fails; the error messages of the failed tests go to the result's message.
 
 ---
 
@@ -45,7 +45,7 @@ Each of these three `pm.test()` calls creates a separate test result in Qase wit
 
 ### Use Descriptive Test Names
 
-Since each `pm.test()` is a separate result, use clear, descriptive names:
+Step names come from `pm.test()`, so use clear, descriptive names:
 
 ```javascript
 // Good: Clear, specific test names
@@ -121,7 +121,7 @@ pm.test('Response contains user data', function() {
 });
 ```
 
-Each `pm.test()` here creates a separate test result.
+Each `pm.test()` here becomes a step of the request's result.
 
 ---
 
@@ -141,7 +141,7 @@ userId,username
 3,admin_user
 ```
 
-Each row creates an iteration, and each `pm.test()` in that iteration is reported separately. Results include iteration data as parameters.
+Each row creates an iteration, and each request of an iteration is reported as its own result, with its `pm.test()` calls as steps. Results include iteration data as parameters.
 
 ---
 
@@ -212,7 +212,7 @@ pm.test('Complete user validation', function() {
   pm.expect(user.createdAt).to.exist;
 });
 
-// Use separate tests (reported as separate results)
+// Use separate tests (reported as separate steps)
 pm.test('User ID exists', function() {
   const user = pm.response.json();
   pm.expect(user.id).to.exist;
@@ -267,9 +267,9 @@ Each request represents a "step" in the workflow.
    }
    ```
 
-### All Tests Show as One Result
+### All Checks Show as One Step
 
-Ensure each validation is in a separate `pm.test()` call:
+Ensure each validation is in a separate `pm.test()` call, so that each becomes its own step:
 
 ```javascript
 // Incorrect: Multiple checks in one test
