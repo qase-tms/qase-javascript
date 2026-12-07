@@ -1,0 +1,137 @@
+qase-playwright/src/result-builder.ts
+  s_d11ee9a46a176a::t_ec558fe67bf990 10,199,297-300
+  s_d11ee9a46a176a::t_5af4fa2f7fdc52 301
+qase-javascript-commons/test/formatter/report-serializer.test.ts
+  s_d11ee9a46a176a::t_c38eac9a909802 152-158
+qase-wdio/package.json
+  s_d11ee9a46a176a::t_85d4d716cc234b 3,37
+qase-newman/changelog.md
+  s_d11ee9a46a176a::t_85d4d716cc234b 1-10
+qase-newman/src/reporter.ts
+  s_d11ee9a46a176a::t_305aa9acfc7079 2,19-22,31-36,99-100,163-177
+  s_d11ee9a46a176a::t_74f472719ac1ab 178-179
+qase-wdio/src/metadata.ts
+  s_d11ee9a46a176a::t_c67ccc92e155f6 83
+qase-playwright/test/result-builder.test.ts
+  s_d11ee9a46a176a::t_4197f83818b07f 361-382
+qase-testcafe/changelog.md
+  s_d11ee9a46a176a::t_85d4d716cc234b 1-6
+qase-testcafe/package.json
+  s_d11ee9a46a176a::t_85d4d716cc234b 3,47
+qase-cypress/src/result-builder.ts
+  s_d11ee9a46a176a::t_e04cc6a33d8a95 15,101,112,152
+qase-playwright/docs/usage.md
+  s_d11ee9a46a176a::t_a2337a3ef6d2eb 195-205
+qase-cucumberjs/changelog.md
+  s_d11ee9a46a176a::t_85d4d716cc234b 1-10
+qase-playwright/changelog.md
+  s_d11ee9a46a176a::t_85d4d716cc234b 1-6
+qase-mocha/package.json
+  s_d11ee9a46a176a::t_9d6bddfd98f426 3,47
+qase-vitest/test/resultBuilder.test.ts
+  s_d11ee9a46a176a::t_1dc84b5140f840 385-411
+qase-javascript-commons/test/utils/tags.test.ts
+  s_d11ee9a46a176a::t_c38eac9a909802 1-39
+qase-vitest/src/modules/resultBuilder.ts
+  s_d11ee9a46a176a::t_47241c37027e8c 10,150-151,190-193
+  s_d11ee9a46a176a::t_e5f3e9ab6b6bdd 194
+qase-cucumberjs/docs/STEPS.md
+  s_d11ee9a46a176a::t_7b4f04f97aecdb 208
+  s_d11ee9a46a176a::t_64af47150d06aa 246-247
+qase-wdio/docs/usage.md
+  s_d11ee9a46a176a::t_c57e2440ec2663 229-239
+qase-vitest/changelog.md
+  s_d11ee9a46a176a::t_85d4d716cc234b 1-6
+qase-javascript-commons/src/index.ts
+  s_d11ee9a46a176a::t_14845a90a9339c 13
+qase-wdio/test/cucumber-tags.test.ts
+  s_d11ee9a46a176a::t_d127cf0a42d88c 148,152
+  s_d11ee9a46a176a::t_c6719c0ae3e82a 72-88
+qase-javascript-commons/changelog.md
+  s_d11ee9a46a176a::t_85d4d716cc234b 1-11
+qase-javascript-commons/src/client/services/result-transformer.ts
+  s_d11ee9a46a176a::t_910ef35448ba6d 228-230
+qase-mocha/changelog.md
+  s_d11ee9a46a176a::t_9d6bddfd98f426 1-6
+qase-javascript-commons/src/formatter/report-serializer.ts
+  s_d11ee9a46a176a::t_484b4dab2fff33 98
+qase-newman/test/reporter.test.ts
+  s_d11ee9a46a176a::t_e30d36642493d0 32-34
+qase-newman/package.json
+  s_d11ee9a46a176a::t_85d4d716cc234b 3
+  s_d11ee9a46a176a::t_9d6bddfd98f426 43
+qase-vitest/docs/usage.md
+  s_d11ee9a46a176a::t_c57e2440ec2663 157-166
+  s_d11ee9a46a176a::t_5fe8bbd6ee8095 156
+qase-jest/changelog.md
+  s_d11ee9a46a176a::t_85d4d716cc234b 1-6
+qase-javascript-commons/package.json
+  s_d11ee9a46a176a::t_85d4d716cc234b 3
+qase-javascript-commons/test/client/services/result-transformer.test.ts
+  s_d11ee9a46a176a::t_c38eac9a909802 232-247
+qase-cypress/changelog.md
+  s_d11ee9a46a176a::t_85d4d716cc234b 1-6
+qase-cucumberjs/test/stepConverter.test.ts
+  s_d11ee9a46a176a::t_f81faf4aa44ab8 140-162
+qase-javascript-commons/src/models/step-data.ts
+  s_d11ee9a46a176a::t_a931ed5b9a54ec 11-12
+qase-cypress/test/result-builder.test.ts
+  s_d11ee9a46a176a::t_857d708343ffbe 4-6,147-162
+  s_d11ee9a46a176a::t_e7de04308e84f3 163-164
+qase-wdio/src/cucumber-tags.ts
+  s_d11ee9a46a176a::t_4e6fe98e42abed 1,71-73,82-88
+  s_d11ee9a46a176a::t_765d9537cf0922 89-90
+qase-vitest/package.json
+  s_d11ee9a46a176a::t_85d4d716cc234b 3,53
+qase-wdio/changelog.md
+  s_d11ee9a46a176a::t_85d4d716cc234b 1-6
+qase-cucumberjs/test/tagParser.test.ts
+  s_d11ee9a46a176a::t_f81faf4aa44ab8 78-91
+qase-javascript-commons/test/qase-capture-logs.test.ts
+  s_d11ee9a46a176a::t_41cfff43a0b5bd 1-45
+qase-cucumberjs/docs/usage.md
+  s_d11ee9a46a176a::t_7b4f04f97aecdb 154-164
+qase-newman/test/reporterEvents.test.ts
+  s_d11ee9a46a176a::t_1029fe65d28649 39-46,53-56,112-136
+  s_d11ee9a46a176a::t_fbf9f32a11cd36 137
+qase-newman/docs/STEPS.md
+  s_d11ee9a46a176a::t_df3ac54c260fda 7,9,11,17,20,36-40,48,124,144,215,270,272
+qase-cucumberjs/package.json
+  s_d11ee9a46a176a::t_85d4d716cc234b 3,44
+qase-cucumberjs/src/modules/stepConverter.ts
+  s_d11ee9a46a176a::t_e5e65a0e9d5e41 36,54-65
+  s_d11ee9a46a176a::t_e507b2bb0d8126 66-67
+qase-javascript-commons/src/qase.ts
+  s_d11ee9a46a176a::t_5657d18e31335c 20-22
+  s_d11ee9a46a176a::t_9a7e57c40beec5 87-92
+qase-jest/package.json
+  s_d11ee9a46a176a::t_85d4d716cc234b 3,49
+qase-playwright/package.json
+  s_d11ee9a46a176a::t_85d4d716cc234b 3,51
+qase-cypress/docs/cucumber.md
+  s_d11ee9a46a176a::t_c57e2440ec2663 263-275
+qase-cypress/package.json
+  s_d11ee9a46a176a::t_85d4d716cc234b 3,61
+qase-cucumberjs/src/modules/tagParser.ts
+  s_d11ee9a46a176a::t_e5e65a0e9d5e41 2,32,111
+qase-javascript-commons/src/utils/tags.ts
+  s_d11ee9a46a176a::t_6815dbefaf33b7 1-26
+package-lock.json
+  s_d11ee9a46a176a::t_c5659328c18737 27523,27527,27745,27748,27840,27873,27878,27900,27905,27925,27928,27962,27965,27984,27987,28006,28009,28229,28233
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3570316c5091f9af026f353fe759e8dab5991b3f",
+  "prompts": {},
+  "sessions": {
+    "s_d11ee9a46a176a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1daa5ead-993c-404b-8480-9b99e168f166",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Dmitrii Gridnev <dgridnev@qase.io>"
+    }
+  }
+}
