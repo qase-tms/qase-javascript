@@ -1,3 +1,9 @@
+## 2.9.13
+
+### Fixed
+
+- The framework version is detected for packages whose `exports` field does not list `package.json`, such as `@wdio/cli`. The WebdriverIO reporter sent no framework version to Qase, because `require.resolve('<name>/package.json')` failed with `ERR_PACKAGE_PATH_NOT_EXPORTED`; the version is now read from `node_modules/<name>/package.json`, searched upwards from the working directory.
+
 ## 2.9.12
 
 ### Security

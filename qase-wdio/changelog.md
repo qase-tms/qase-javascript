@@ -1,3 +1,9 @@
+# wdio-qase-reporter@1.8.2
+
+## Fixed
+
+- The installed WebdriverIO version is reported to Qase. It was always empty: the `@wdio/cli` package hides its `package.json` from `require.resolve`, and `afterRunHook` looked up a package named `wdio`, which does not exist. Requires `qase-javascript-commons` 2.9.13.
+
 # wdio-qase-reporter@1.8.1
 
 ## Fixed
