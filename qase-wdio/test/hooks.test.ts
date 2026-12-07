@@ -46,7 +46,7 @@ describe('hooks', () => {
 
       expect(ConfigLoader).toHaveBeenCalled();
       expect(QaseReporter.getInstance).toHaveBeenCalledWith({
-        frameworkPackage: 'wdio',
+        frameworkPackage: '@wdio/cli',
         frameworkName: 'wdio',
         reporterName: 'wdio-qase-reporter',
       });
