@@ -1,0 +1,27 @@
+qase-javascript-commons/README.md
+  s_d11ee9a46a176a::t_702ab39925a3c2 45,254-255
+  s_d11ee9a46a176a::t_50df7c516c5482 256
+qase-javascript-commons/changelog.md
+  s_d11ee9a46a176a::t_702ab39925a3c2 6
+qase-javascript-commons/src/qase.ts
+  s_d11ee9a46a176a::t_aa0ed3456c7a49 20-21,86-87,125-132
+  s_d11ee9a46a176a::t_a531cef4439cc9 133-134
+qase-javascript-commons/test/qase-capture-logs.test.ts
+  s_d11ee9a46a176a::t_46ae78e498d7c3 1-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1d9b3fa65aacd16d33d4d4a817b391d433d2d3e5",
+  "prompts": {},
+  "sessions": {
+    "s_d11ee9a46a176a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1daa5ead-993c-404b-8480-9b99e168f166",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Dmitrii Gridnev <dgridnev@qase.io>"
+    }
+  }
+}
