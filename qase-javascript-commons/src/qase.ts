@@ -17,6 +17,8 @@ import { ReporterFactory } from './qase/reporter-factory';
 import { StatusProcessor } from './qase/status-processor';
 import { FallbackCoordinator } from './reporters/shared/fallback-coordinator';
 
+const CAPTURE_LOGS_WARNED_ENV = 'QASE_CAPTURE_LOGS_WARNED';
+
 /**
  * @type {Record<TestStatusEnum, (test: TestResultType) => string>}
  */
@@ -81,6 +83,8 @@ export class QaseReporter implements ReporterInterface {
       `Config: ${JSON.stringify(sanitizeOptionsForLog(resolved.composed))}`,
     );
 
+    this.warnAboutCapturedLogs(resolved);
+
     const hostData = getHostInfo(options.frameworkPackage, options.reporterName);
     this.logger.logDebug(`Host data: ${JSON.stringify(hostData)}`);
 
@@ -116,6 +120,16 @@ export class QaseReporter implements ReporterInterface {
     }
 
     this.persistInitialState(resolved, disabled, useFallbackFromStart);
+  }
+
+  // Once per run: worker processes inherit the flag, so Jest, WebdriverIO and Cypress do not
+  // print it again for every process.
+  private warnAboutCapturedLogs(resolved: ResolvedOptions): void {
+    const mode = resolved.composed.mode as ModeEnum | undefined;
+    if (!this.captureLogs || (mode !== ModeEnum.testops && mode !== ModeEnum.testops_multi)) return;
+    if (process.env[CAPTURE_LOGS_WARNED_ENV]) return;
+    process.env[CAPTURE_LOGS_WARNED_ENV] = '1';
+    this.logger.log(chalk`{yellow captureLogs is on: console output of tests is uploaded to Qase as attachments. It is not masked, so anything the tests print, including secrets such as tokens or passwords, ends up in Qase.}`);
   }
 
   private buildLogger(resolved: ResolvedOptions): LoggerInterface {

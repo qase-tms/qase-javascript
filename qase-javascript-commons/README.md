@@ -42,7 +42,7 @@ All configuration options are listed in the table below:
 | Environment                                                                                                           | `environment`              | `QASE_ENVIRONMENT`              | undefined                              | No       | Any string                 |
 | Root suite                                                                                                            | `rootSuite`                | `QASE_ROOT_SUITE`               | undefined                               | No       | Any string                 |
 | Enable debug logs                                                                                                     | `debug`                    | `QASE_DEBUG`                    | `False`                                 | No       | `True`, `False`            |
-| Enable capture logs from `stdout` and `stderr`                                                                        | `captureLogs`              | `QASE_CAPTURE_LOGS`             | `False`                                 | No       | `True`, `False`            |
+| Enable capture logs from `stdout` and `stderr` (uploaded unmasked, see [Capturing Console Output](#capturing-console-output)) | `captureLogs`              | `QASE_CAPTURE_LOGS`             | `False`                                 | No       | `True`, `False`            |
 | Map test result statuses to different values (format: `fromStatus=toStatus`)                                          | `statusMapping`                     | `QASE_STATUS_MAPPING`                    | undefined                               | No       | Object mapping statuses (e.g., `{"invalid": "failed", "skipped": "passed"}`) |
 | Profilers to enable, in reporters that support them (Cypress, Jest, Playwright, TestCafe, WebdriverIO)                | `profilers`                | N/A                             | `[]`                                    | No       | `["network"]`              |
 | Domains the network profiler does not record                                                                          | `networkProfiler.skip_domains` | N/A                         | `[]`                                    | No       | Array of strings           |
@@ -250,6 +250,9 @@ export QASE_TESTOPS_SHOW_PUBLIC_REPORT_LINK=true
 ## Capturing Console Output
 
 With `captureLogs` (`QASE_CAPTURE_LOGS=true`), what a test writes to the console is attached to its result as `stdout.log` and `stderr.log` (`console.log` for Newman). Tests that write nothing get no attachment, and output written outside a test (module scope, `beforeAll`) is not attached.
+
+> [!WARNING]
+> Captured output is uploaded to Qase as is; it is not masked. If your tests or the application under test print secrets such as API tokens, passwords, session cookies or personal data, they end up in Qase attachments, visible to everyone with access to the project. Keep secrets out of console output, or leave `captureLogs` off. The reporter logs a reminder when `captureLogs` is on in `testops` mode.
 
 | Reporter | What is captured | Limits |
 |---|---|---|
