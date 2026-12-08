@@ -1,3 +1,9 @@
+# playwright-qase-reporter@2.10.0
+
+## Added
+
+- The common `markAsFlaky` option (`QASE_MARK_AS_FLAKY=true`) also turns on marking tests that pass on a retry as flaky, like `framework.playwright.markAsFlaky`. Requires `qase-javascript-commons` 2.11.0.
+
 # playwright-qase-reporter@2.9.0
 
 ## Added

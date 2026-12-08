@@ -1,3 +1,11 @@
+# vitest-qase-reporter@1.10.0
+
+## Added
+
+- `qase.ignore()`: the test runs but its result is not sent to Qase.
+- An attachment made with `qase.attach()` inside `qase.step()` is added to that step. It was added to the test.
+- With `markAsFlaky` (`QASE_MARK_AS_FLAKY=true`), a test that passes after a failed attempt is marked flaky in Qase (Vitest `retry`). Requires `qase-javascript-commons` 2.11.0.
+
 # vitest-qase-reporter@1.9.0
 
 ## Added

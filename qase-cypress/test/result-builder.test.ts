@@ -171,6 +171,14 @@ describe('ResultBuilder.build', () => {
     expect(logs.map((a: any) => [a.file_name, a.content, a.size])).toEqual([['stdout.log', 'cy.log text\n', 12]]);
   });
 
+  it('marks a test that passed on a retry as flaky when markAsFlaky is on', () => {
+    const retried = (state: string) => Object.assign(makeTest({ title: 't', state }), { _currentRetry: 1 });
+    expect(builder.build(defaultArgs({ test: retried('passed'), markAsFlaky: true }))!.fields).toEqual({ is_flaky: 'true' });
+    expect(builder.build(defaultArgs({ test: retried('passed') }))!.fields).toEqual({});
+    expect(builder.build(defaultArgs({ test: retried('failed'), markAsFlaky: true }))!.fields).toEqual({});
+    expect(builder.build(defaultArgs({ test: makeTest({ title: 't', state: 'passed' }), markAsFlaky: true }))!.fields).toEqual({});
+  });
+
   it('maps test.state via determineTestStatus', () => {
     const passedArgs = defaultArgs({ test: makeTest({ title: 't', state: 'passed' }) });
     expect(builder.build(passedArgs)?.execution.status).toBe(TestStatusEnum.passed);

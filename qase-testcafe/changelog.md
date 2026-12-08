@@ -1,3 +1,11 @@
+# testcafe-reporter-qase@2.10.0
+
+## Added
+
+- `qase.comment(text)`, called inside the test: the comment goes to the result message, before the error if the test fails.
+- `qase.step(name, body, expectedResult, data)`: a step can carry an expected result and input data, as in the other reporters.
+- With `markAsFlaky` (`QASE_MARK_AS_FLAKY=true`), a test that passes after a failed attempt is marked flaky in Qase (quarantine mode, when TestCafe reports the test as unstable). Requires `qase-javascript-commons` 2.11.0.
+
 # testcafe-reporter-qase@2.9.0
 
 ## Added

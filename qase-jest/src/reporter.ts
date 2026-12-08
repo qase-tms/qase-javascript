@@ -185,6 +185,7 @@ export class JestQaseReporter implements Reporter {
       metadata,
       profilerSteps: this.profilerTracker.getNewSteps(),
       startTimeMs,
+      markAsFlaky: this.reporter.isMarkAsFlaky(),
     });
 
     void this.reporter.addTestResult(result);

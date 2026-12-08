@@ -1,3 +1,9 @@
+# newman-reporter-qase@2.6.1
+
+## Changed
+
+- Requires `qase-javascript-commons` 2.11.0, in step with the other reporters.
+
 # newman-reporter-qase@2.6.0
 
 ## Added

@@ -56,6 +56,10 @@ export const configValidationSchema = {
       type: 'boolean',
       nullable: true,
     },
+    markAsFlaky: {
+      type: 'boolean',
+      nullable: true,
+    },
     rootSuite: {
       type: 'string',
       nullable: true,

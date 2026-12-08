@@ -1,3 +1,9 @@
+# cucumberjs-qase-reporter@2.9.0
+
+## Added
+
+- With `markAsFlaky` (`QASE_MARK_AS_FLAKY=true`), a test that passes after a failed attempt is marked flaky in Qase (`--retry`). Requires `qase-javascript-commons` 2.11.0.
+
 # cucumberjs-qase-reporter@2.8.0
 
 ## Added

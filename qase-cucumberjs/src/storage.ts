@@ -9,6 +9,7 @@ import {
 } from '@cucumber/messages';
 import {
   StepStatusEnum,
+  markResultAsFlaky,
   TestResultType,
   TestStatusEnum,
 } from 'qase-javascript-commons';
@@ -31,7 +32,11 @@ export class Storage {
   private profilerTracker: ProfilerTracker;
   private retriedAttempts = new Set<string>();
 
-  constructor(profiler: NetworkProfiler | null = null) {
+  constructor(
+    profiler: NetworkProfiler | null = null,
+    // Mark a scenario that passed after a failed attempt (`--retry`) as flaky.
+    private readonly markAsFlaky = false,
+  ) {
     this.profilerTracker = new ProfilerTracker(profiler);
   }
 
@@ -126,7 +131,7 @@ export class Storage {
     const profilerSteps = this.profilerTracker.getEvents(testCase.testCaseStartedId);
     this.profilerTracker.reset(testCase.testCaseStartedId);
 
-    return ResultBuilder.build({
+    const result = ResultBuilder.build({
       testCaseFinished: testCase,
       testCaseStarted: tcs,
       testCase: tc,
@@ -140,5 +145,11 @@ export class Storage {
       scenarioName: scenario?.name,
       scenarioParameters,
     });
+
+    if (this.markAsFlaky && result.execution.status === TestStatusEnum.passed && tcs.attempt > 0) {
+      markResultAsFlaky(result);
+    }
+
+    return result;
   }
 }

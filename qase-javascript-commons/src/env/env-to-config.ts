@@ -27,6 +27,7 @@ export const envToConfig = (env: EnvType): ConfigType => ({
   debug: env[EnvEnum.debug],
   environment: env[EnvEnum.environment],
   captureLogs: env[EnvEnum.captureLogs],
+  markAsFlaky: env[EnvEnum.markAsFlaky],
   rootSuite: env[EnvEnum.rootSuite],
   statusMapping: env[EnvEnum.statusMapping] ? 
     Object.fromEntries(

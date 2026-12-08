@@ -155,4 +155,17 @@ describe('ResultBuilder', () => {
     });
     expect((result as any).testops_project_mapping).toEqual({ PROJ: [10] });
   });
+
+  it('marks a test that passed after unstable quarantine attempts as flaky when markAsFlaky is on', () => {
+    const unstable = makeInfo({ unstable: true });
+    expect(ResultBuilder.build({ ...baseArgs, testRunInfo: unstable, markAsFlaky: true }).fields).toEqual({ is_flaky: 'true' });
+    expect(ResultBuilder.build({ ...baseArgs, testRunInfo: unstable }).fields).toEqual({});
+    expect(ResultBuilder.build({ ...baseArgs, markAsFlaky: true }).fields).toEqual({});
+  });
+
+  it('puts comments before the error in the message', () => {
+    const failed = makeInfo({ errs: [{ errMsg: 'boom' }] as any });
+    expect(ResultBuilder.build({ ...baseArgs, comments: ['note'] }).message).toBe('note');
+    expect(ResultBuilder.build({ ...baseArgs, testRunInfo: failed, comments: ['note'] }).message).toBe('note\n\n1 boom');
+  });
 });

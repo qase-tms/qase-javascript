@@ -14,6 +14,7 @@ This guide provides comprehensive instructions for integrating Qase with TestCaf
 - [Adding Suite](#adding-suite)
 - [Ignoring Tests](#ignoring-tests)
 - [Muting Tests](#muting-tests)
+- [Adding Comments](#adding-comments)
 - [Working with Attachments](#working-with-attachments)
 - [Working with Steps](#working-with-steps)
 - [Working with Parameters](#working-with-parameters)
@@ -189,6 +190,23 @@ test.meta(qase.id(1).mute().create())(
 
 ---
 
+## Adding Comments
+
+Add a comment to the test result while the test runs. Comments come before the error message, if the test fails:
+
+```javascript
+import { qase } from 'testcafe-reporter-qase/qase';
+
+test('Test with a comment', async (t) => {
+  qase.comment('Logged in as admin');
+  await t.click('#login-button');
+});
+```
+
+Unlike `qase.id()` or `qase.title()`, `qase.comment()` is called inside the test and is not part of `create()`. When a test runs in several browsers, the comments of the first browser are reported.
+
+---
+
 ## Working with Attachments
 
 Attach files, screenshots, logs, and other content to your test results.
@@ -284,6 +302,20 @@ test('Test with steps', async (t) => {
   await qase.step('Verify successful login', async () => {
     await t.expect('#dashboard').exists;
   });
+});
+```
+
+### Expected Result and Data
+
+`qase.step()` takes an expected result and input data as its third and fourth arguments:
+
+```javascript
+import { qase } from 'testcafe-reporter-qase/qase';
+
+test('Test with expected result', async (t) => {
+  await qase.step('Log in', async () => {
+    await t.click('#login-button');
+  }, 'The dashboard opens', 'email=user@example.com');
 });
 ```
 

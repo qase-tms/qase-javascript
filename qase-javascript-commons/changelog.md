@@ -1,3 +1,9 @@
+## 2.11.0
+
+### Added
+
+- `markAsFlaky` option (`QASE_MARK_AS_FLAKY`): a test that fails and then passes on a retry is marked flaky in Qase through the `is_flaky` field. Off by default. Reporters read it with `isMarkAsFlaky()` and mark a result with `markResultAsFlaky()`. The README lists which retries each reporter understands.
+
 ## 2.10.1
 
 ### Changed

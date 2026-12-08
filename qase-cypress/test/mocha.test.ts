@@ -67,3 +67,13 @@ describe('qase()', () => {
     });
   });
 });
+
+describe('qase.tags()', () => {
+  it('sends the tags through the qaseTags task', () => {
+    const task = jest.fn(() => ({ then: (fn: () => void) => fn() }));
+    (globalThis as any).cy = { task };
+    qase.tags('smoke', 'regression');
+    expect(task).toHaveBeenCalledWith('qaseTags', ['smoke', 'regression']);
+    delete (globalThis as any).cy;
+  });
+});

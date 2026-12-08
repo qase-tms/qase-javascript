@@ -10,6 +10,7 @@ const reporterMock = {
   addTestResult: jest.fn().mockResolvedValue(undefined),
   publish: jest.fn().mockResolvedValue(undefined),
   isCaptureLogs: jest.fn(() => false),
+  isMarkAsFlaky: jest.fn(() => false),
 };
 
 jest.mock('qase-javascript-commons', () => ({
@@ -108,6 +109,16 @@ describe('TestcafeQaseReporter', () => {
       expect(b.steps.map((s: any) => s.data.action)).toEqual(['b1']);
       expect(b.attachments.map((x: any) => x.file_name)).toEqual(['b.txt']);
       expect(b.execution.start_time).toBe(2);
+    });
+
+    it('reports comments of a test run, from one browser only', async () => {
+      reporter.addComment('first', 'run-chrome');
+      reporter.addComment('second', 'run-chrome');
+      reporter.addComment('first', 'run-firefox');
+
+      await reporter.reportTestDone('C', info([{ testRunId: 'run-chrome' }, { testRunId: 'run-firefox' }]), {}, () => '');
+
+      expect(reported()[0].message).toBe('first\nsecond');
     });
 
     it('reports only the final quarantine attempt', async () => {

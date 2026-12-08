@@ -1,3 +1,9 @@
+# mocha-qase-reporter@1.9.0
+
+## Added
+
+- With `markAsFlaky` (`QASE_MARK_AS_FLAKY=true`), a test that passes after a failed attempt is marked flaky in Qase (`this.retries()` / `--retries`, also in `--parallel`). Requires `qase-javascript-commons` 2.11.0.
+
 # mocha-qase-reporter@1.8.2
 
 ## Changed

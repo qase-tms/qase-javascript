@@ -13,7 +13,7 @@ Qase Vitest Reporter supports attaching various types of content to test results
 - **Logs** — Attach text logs or console output
 - **Text data** — Attach string content from memory
 
-All `qase` methods are available on the object passed to the `withQase()` callback and are async. Attachments are added to the test result; the Vitest reporter does not link attachments to individual steps.
+All `qase` methods are available on the object passed to the `withQase()` callback and are async. An attachment made inside `qase.step()` is added to that step, otherwise to the test result.
 
 ---
 
@@ -114,7 +114,7 @@ test('Test with JSON attachment', withQase(async ({ qase }) => {
 
 ## Attaching Inside Steps
 
-You can call `qase.attach()` inside a step. The attachment is added to the test result, not to the step:
+You can call `qase.attach()` inside a step. The attachment is added to that step:
 
 ```typescript
 import { withQase } from 'vitest-qase-reporter/vitest';

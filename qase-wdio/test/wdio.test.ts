@@ -58,3 +58,27 @@ describe('qase.mute (wdio runtime API)', () => {
     emit.mockRestore();
   });
 });
+
+describe('qase.step (wdio runtime API)', () => {
+  beforeEach(() => {
+    jest.resetModules();
+  });
+
+  it('sends the expected result and data with the step', async () => {
+    const emit = jest.spyOn(process, 'emit').mockImplementation(() => true);
+    const { qase } = require('../src/wdio');
+    await qase.step('Open page', () => undefined, 'Page opens', 'url=/login');
+    const step = emit.mock.calls.find(([event]) => event === 'qase:addStep')?.[1] as any;
+    expect(step.data).toEqual({ action: 'Open page', expected_result: 'Page opens', data: 'url=/login' });
+    emit.mockRestore();
+  });
+
+  it('leaves them empty when they are not given', async () => {
+    const emit = jest.spyOn(process, 'emit').mockImplementation(() => true);
+    const { qase } = require('../src/wdio');
+    await qase.step('Open page', () => undefined);
+    const step = emit.mock.calls.find(([event]) => event === 'qase:addStep')?.[1] as any;
+    expect(step.data).toEqual({ action: 'Open page', expected_result: null, data: null });
+    emit.mockRestore();
+  });
+});

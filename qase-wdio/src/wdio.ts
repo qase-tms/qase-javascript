@@ -1,5 +1,5 @@
 import { events } from './events';
-import { QaseStep, StepFunction, formatTitleWithProjectMapping } from 'qase-javascript-commons';
+import { QaseStep, StepFunction, StepTextData, formatTitleWithProjectMapping } from 'qase-javascript-commons';
 import { filterPositiveIds } from 'qase-javascript-commons/internal';
 
 /**
@@ -255,19 +255,26 @@ qase.attach = (attach: {
  * Set step for the test case
  * @param {string} name
  * @param {StepFunction} body
+ * @param {string} expectedResult
+ * @param {string} data
  * @example
  * describe('suite', () => {
  *  it('should work', () => {
  *    qase.step('step', async () => {
  *      // step code
- *    });
+ *    }, 'Expected result', 'Step data');
  *    // test code
  *  });
  * });
  */
-qase.step = async (name: string, body: StepFunction) => {
+qase.step = async (name: string, body: StepFunction, expectedResult?: string, data?: string) => {
   const runningStep = new QaseStep(name);
   // eslint-disable-next-line @typescript-eslint/require-await
-  await runningStep.run(body, async (message) => sendEvent(events.addStep, message));
+  await runningStep.run(body, async (message) => {
+    const stepData = message.data as StepTextData;
+    stepData.expected_result = expectedResult ?? null;
+    stepData.data = data ?? null;
+    sendEvent(events.addStep, message);
+  });
   return this;
 };

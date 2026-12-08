@@ -184,6 +184,7 @@ export class CypressQaseReporter {
       testBeginTime: this.testBeginTime,
       isCucumber,
       options: {} as ReporterOptionsType,
+      markAsFlaky: this.reporter.isMarkAsFlaky(),
     });
 
     if (result === null) {

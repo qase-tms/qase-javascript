@@ -1,3 +1,9 @@
+# jest-qase-reporter@2.10.0
+
+## Added
+
+- With `markAsFlaky` (`QASE_MARK_AS_FLAKY=true`), a test that passes after a failed attempt is marked flaky in Qase (`jest.retryTimes()`; every attempt is still reported, the passing one is marked). Requires `qase-javascript-commons` 2.11.0.
+
 # jest-qase-reporter@2.9.0
 
 ## Added

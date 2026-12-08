@@ -34,6 +34,7 @@ const reporterMock = {
   addTestResult: jest.fn().mockResolvedValue(undefined),
   publish: jest.fn().mockResolvedValue(undefined),
   isCaptureLogs: jest.fn(() => false),
+  isMarkAsFlaky: jest.fn(() => false),
 };
 
 jest.mock('qase-javascript-commons', () => {
@@ -212,6 +213,12 @@ describe('PlaywrightQaseReporter', () => {
     it('should initialize reporter and options', () => {
       expect((reporter as any).reporter).toBe(reporterMock);
       expect((reporter as any).options).toEqual(options.framework);
+    });
+
+    it('turns on markAsFlaky when the common markAsFlaky option is on', () => {
+      reporterMock.isMarkAsFlaky.mockReturnValueOnce(true);
+      const flaky = new PlaywrightQaseReporter(options);
+      expect((flaky as any).options.markAsFlaky).toBe(true);
     });
   });
 

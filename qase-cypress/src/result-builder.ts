@@ -13,6 +13,7 @@ import {
   generateSignature,
   parseProjectMappingFromTags,
   gherkinTagsToQaseTags,
+  markResultAsFlaky,
   parseProjectMappingFromTitle,
 } from 'qase-javascript-commons';
 import {
@@ -37,6 +38,8 @@ export interface BuildArgs {
   testBeginTime: number;
   isCucumber: boolean;
   options: ReporterOptionsType;
+  /** Mark a test that passed after a failed attempt as flaky (`markAsFlaky`). */
+  markAsFlaky?: boolean;
 }
 
 export interface BuildSkippedArgs {
@@ -186,6 +189,13 @@ export class ResultBuilder {
       title: metadata?.title ?? (fromTitle.cleanedTitle || removeQaseIdsFromTitle(test.title)),
       preparedAttachments: [],
     } as unknown as TestResultType;
+
+    // Cypress retries a failed test in place and reports only the final attempt; its number
+    // is kept on the test.
+    const retry = (test as unknown as { _currentRetry?: number })._currentRetry ?? 0;
+    if (args.markAsFlaky && test.state === 'passed' && retry > 0) {
+      markResultAsFlaky(result);
+    }
 
     return result;
   }

@@ -9,6 +9,7 @@ const qaseReporterMock = {
   addTestResult: jest.fn(),
   getResults: jest.fn(() => [{ id: 'test-result' }]),
   publish: jest.fn(),
+  isMarkAsFlaky: jest.fn(() => false),
 };
 
 jest.mock('qase-javascript-commons', () => {

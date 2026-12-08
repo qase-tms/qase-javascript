@@ -11,6 +11,7 @@ const upstream = {
   setTestResults: jest.fn((_results: any[]) => undefined),
   addTestResult: jest.fn(async (_result: any) => undefined),
   isCaptureLogs: jest.fn(() => false),
+  isMarkAsFlaky: jest.fn(() => false),
 };
 
 // deasync's native binding does not load under Jest; the mocked upstream needs no waiting.

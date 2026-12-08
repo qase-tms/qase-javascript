@@ -10,6 +10,7 @@ import {
   composeOptions,
   CompoundError,
   ConfigLoader,
+  markResultAsFlaky,
   QaseReporter,
   ReporterInterface,
   TestStatusEnum,
@@ -239,10 +240,16 @@ export default class WDIOQaseReporter extends WDIOReporter {
     return err;
   }
 
-  override async onTestPass() {
+  override async onTestPass(test?: TestStats) {
     if (this._options.useCucumber) {
       this._endStep();
       return;
+    }
+
+    // `retries` counts the attempts before this one; the failed ones were reported on retry.
+    if (this.reporter.isMarkAsFlaky() && (test?.retries ?? 0) > 0) {
+      const current = this.storage.getCurrentTest();
+      if (current) markResultAsFlaky(current);
     }
 
     await this._endTest(TestStatusEnum.passed, null);

@@ -146,6 +146,21 @@ describe('MetadataAccumulator.parseAnnotation', () => {
     expect(acc.getMetadata('t1')!.steps).toEqual([]);
   });
 
+  it('parses Qase Ignore annotation', () => {
+    acc.parseAnnotation('t1', mkAnnotation('Qase Ignore: true'));
+    expect(acc.getMetadata('t1')!.ignore).toBe(true);
+  });
+
+  it('puts an attachment made inside a step on that step', () => {
+    acc.parseAnnotation('t1', mkAnnotation('Qase Step Start: outer'));
+    acc.parseAnnotation('t1', mkAnnotation('Qase Attachment: in-step.txt', { body: 'x', contentType: 'text/plain' }));
+    acc.parseAnnotation('t1', mkAnnotation('Qase Step End: outer'));
+    acc.parseAnnotation('t1', mkAnnotation('Qase Attachment: after.txt', { body: 'y', contentType: 'text/plain' }));
+    const m = acc.getMetadata('t1')!;
+    expect(m.steps[0]!.attachments).toEqual([{ name: 'in-step.txt', content: 'x', contentType: 'text/plain' }]);
+    expect(m.attachments).toEqual([{ name: 'after.txt', content: 'y', contentType: 'text/plain' }]);
+  });
+
   it('Qase Attachment with path stores path metadata', () => {
     acc.parseAnnotation('t1', mkAnnotation('Qase Attachment: file.txt', {
       path: '/tmp/file.txt',
