@@ -149,7 +149,7 @@ describe('Storage', () => {
         file_name: 'file.txt',
         mime_type: 'text/plain',
         file_path: null,
-        content: 'test content',
+        content: Buffer.from('test content'),
         size: 0,
         id: 'mock-uuid',
       });
@@ -170,7 +170,7 @@ describe('Storage', () => {
         file_name: 'file.png',
         mime_type: 'image/png',
         file_path: null,
-        content: 'image data',
+        content: Buffer.from('image data'),
         size: 0,
         id: 'mock-uuid',
       });
@@ -1029,8 +1029,8 @@ describe('Storage', () => {
         } as any);
       }
       const result = storage.convertTestCase({ testCaseStartedId: 'a1', timestamp: { seconds: 1, nanos: 0 }, willBeRetried: false });
-      expect(result?.attachments.map((a) => a.content).sort()).toEqual(['hook', 'test']);
-      expect(result?.steps[0]?.attachments.map((a) => a.content)).toEqual(['step']);
+      expect(result?.attachments.map((a) => String(a.content)).sort()).toEqual(['hook', 'test']);
+      expect(result?.steps[0]?.attachments.map((a) => String(a.content))).toEqual(['step']);
     });
   });
 });

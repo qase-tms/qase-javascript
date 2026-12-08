@@ -1,3 +1,10 @@
+# wdio-qase-reporter@1.12.0
+
+## Added
+
+- With `useCucumber`, a scenario that Cucumber retries (`cucumberOpts.retry`, WebdriverIO 9+) is reported once, with the steps of its last attempt, and marked flaky with `markAsFlaky` when it passes on a retry. The steps of the failed attempts used to stay in the result.
+- Requires `qase-javascript-commons` 2.12.0.
+
 # wdio-qase-reporter@1.11.0
 
 ## Added

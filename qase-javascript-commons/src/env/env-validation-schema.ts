@@ -116,6 +116,10 @@ export const envValidationSchema: JSONSchemaType<EnvType> = {
       type: 'boolean',
       nullable: true,
     },
+    [EnvRunEnum.ciInfo]: {
+      type: 'boolean',
+      nullable: true,
+    },
     [EnvRunEnum.tags]: {
       type: 'string',
       nullable: true,

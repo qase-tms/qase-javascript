@@ -72,6 +72,22 @@ describe('vitest.ts - Main functions', () => {
 
       expect(calls).toEqual(['Qase Title: t', 'Qase Attempt: 2', 'Qase Title: t']);
     });
+
+    it('passes attachments to annotate as a Vitest attachment', async () => {
+      const { withQase } = require('../src/vitest');
+      const annotate = jest.fn(async () => undefined);
+      const body = withQase(async ({ qase }: any) => {
+        await qase.attach({ name: 'hello.txt', content: 'hello', type: 'text/plain' });
+        await qase.attach({ paths: ['/tmp/report.html'] });
+      });
+
+      await body({ annotate, task: { result: { retryCount: 0 } } });
+
+      expect(annotate.mock.calls).toEqual([
+        ['Qase Attachment: hello.txt', 'qase-attachment', { contentType: 'text/plain', body: 'aGVsbG8=', bodyEncoding: 'base64' }],
+        ['Qase Attachment: report.html', 'qase-attachment', { path: '/tmp/report.html', contentType: 'text/html; charset=utf-8' }],
+      ]);
+    });
   });
 
   describe('Exports', () => {

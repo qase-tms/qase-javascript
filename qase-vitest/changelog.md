@@ -1,3 +1,15 @@
+# vitest-qase-reporter@1.11.0
+
+## Added
+
+- `qase.attach({ content })` accepts a `Buffer` for binary data.
+
+## Fixed
+
+- `qase.attach({ paths })` attached the file name instead of the file, and attachments lost their MIME type. Attachments are now passed to Vitest's `annotate` as Vitest attachments.
+- A string `content` is attached as the text it is; it used to be read as base64 when it looked like base64.
+- Requires `qase-javascript-commons` 2.12.0.
+
 # vitest-qase-reporter@1.10.0
 
 ## Added

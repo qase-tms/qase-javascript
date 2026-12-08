@@ -326,7 +326,7 @@ describe('ResultBuilder.build', () => {
   it('builds attachments from metadata.attachments', () => {
     const meta = emptyMeta();
     meta.attachments = [
-      { name: 'a.txt', content: 'hello', contentType: 'text/plain' },
+      { name: 'a.txt', content: Buffer.from('hello'), contentType: 'text/plain' },
       { name: 'b.bin', path: '/tmp/b.bin' },
     ];
     const result = ResultBuilder.build({
@@ -436,9 +436,9 @@ describe('ResultBuilder markAsFlaky', () => {
 describe('ResultBuilder step attachments', () => {
   it('builds the attachments of a step on that step', () => {
     const meta = emptyMeta();
-    meta.steps = [{ name: 'outer', status: 'end', steps: [], attachments: [{ name: 'a.txt', content: 'x', contentType: 'text/plain' }] }];
+    meta.steps = [{ name: 'outer', status: 'end', steps: [], attachments: [{ name: 'a.txt', content: Buffer.from('x'), contentType: 'text/plain' }] }];
     const result = ResultBuilder.build({ testCase: mkTestCase(), metadata: meta, profilerSteps: [] });
-    expect(result.steps[0]!.attachments.map((a) => [a.file_name, a.content])).toEqual([['a.txt', 'x']]);
+    expect(result.steps[0]!.attachments.map((a) => [a.file_name, a.content])).toEqual([['a.txt', Buffer.from('x')]]);
     expect(result.attachments).toEqual([]);
   });
 });

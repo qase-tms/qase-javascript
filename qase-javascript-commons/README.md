@@ -68,6 +68,7 @@ All configuration options are listed in the table below:
 | Qase test run complete                                                                                                | `testops.run.complete`     | `QASE_TESTOPS_RUN_COMPLETE`     | `True`                                  |          | `True`, `False`            |
 | Array of tags to be added to the test run                                                                             | `testops.run.tags`         | `QASE_TESTOPS_RUN_TAGS`         | `[]`                                    | No       | Array of strings           |
 | External link to associate with test run (e.g., Jira ticket)                                                          | `testops.run.externalLink` | `QASE_TESTOPS_RUN_EXTERNAL_LINK` | undefined                              | No       | JSON object with `type` (`jiraCloud` or `jiraServer`) and `link` (e.g., `PROJ-123`) |
+| Add the CI build link, branch and commit to the run description, and link the run in the GitHub Actions job summary (see [CI Information](#ci-information)) | `testops.run.ciInfo` | `QASE_TESTOPS_RUN_CI_INFO` | `True` | No | `True`, `False` |
 | Qase test plan ID                                                                                                     | `testops.plan.id`          | `QASE_TESTOPS_PLAN_ID`          |  undefined                              | No       | Any integer                |
 | Size of batch for sending test results                                                                                | `testops.batch.size`       | `QASE_TESTOPS_BATCH_SIZE`       | `200`                                   | No       | `1`–`200`                  |
 | Enable defects for failed test cases                                                                                  | `testops.defect`           | `QASE_TESTOPS_DEFECT`           | `False`                                 | No       | `True`, `False`            |
@@ -249,6 +250,22 @@ export QASE_LOGGING_FILE=true      # Enable file output
 export QASE_TESTOPS_SHOW_PUBLIC_REPORT_LINK=true
 ```
 
+## CI Information
+
+When the reporter creates the test run on a CI server, it adds the build link, branch and commit to the run description, after the configured `testops.run.description`:
+
+```text
+GitHub Actions: https://github.com/acme/shop/actions/runs/42
+Branch: main
+Commit: 9f1c2e7d0b3a4c5e6f708192a3b4c5d6e7f80912
+```
+
+Supported: GitHub Actions, GitLab CI, Azure Pipelines, CircleCI and Jenkins. The details come from the CI's environment variables only (no `git` commands). Outside these systems the description is left as configured, and a problem reading the details never stops the run.
+
+On GitHub Actions the reporter also adds a link to the completed run to the job summary (`GITHUB_STEP_SUMMARY`). If the summary cannot be written, a warning is logged and the run is completed as usual.
+
+Set `testops.run.ciInfo` to `false` (`QASE_TESTOPS_RUN_CI_INFO=false`) to turn both off. The description of an existing run (`testops.run.id`) is not changed.
+
 ## Flaky Tests
 
 With `markAsFlaky` (`QASE_MARK_AS_FLAKY=true`), a test that fails and then passes on a retry is marked flaky in Qase (the case's `is_flaky` field). A test that passes on its first attempt, or fails on every attempt, is not marked.
@@ -260,11 +277,11 @@ With `markAsFlaky` (`QASE_MARK_AS_FLAKY=true`), a test that fails and then passe
 | Vitest | `retry` (`diagnostic().flaky`) |
 | Mocha | `this.retries()` / `--retries`, also in `--parallel` |
 | CucumberJS | `--retry` |
-| WebdriverIO | Mocha/Jasmine retries (`this.retries()`, `jasmine` `retries`) |
+| WebdriverIO | Mocha/Jasmine retries (`this.retries()`, `jasmine` `retries`); with Cucumber, `cucumberOpts.retry` (WebdriverIO 9+) |
 | TestCafe | quarantine mode, when the test is reported as unstable |
 | Cypress | `retries` in the config or per test |
 
-Newman has no retries. WebdriverIO with Cucumber is not supported yet.
+Newman has no retries. With Cucumber on WebdriverIO 9+, a retried scenario is reported once, with the steps of its last attempt.
 
 ## Capturing Console Output
 

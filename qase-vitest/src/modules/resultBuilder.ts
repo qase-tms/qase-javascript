@@ -175,7 +175,7 @@ export class ResultBuilder {
       mime_type: attachment.contentType ?? 'application/octet-stream',
       file_path: attachment.path ?? null,
       content: attachment.content ?? '',
-      size: attachment.content ? Buffer.byteLength(attachment.content) : 0,
+      size: attachment.content?.length ?? 0,
       id: Math.random().toString(36).substr(2, 9),
     };
   }

@@ -4,7 +4,7 @@ import { TestStepType } from 'qase-javascript-commons';
 export interface AttachmentRecord {
   name: string;
   path?: string;
-  content?: string;
+  content?: Buffer;
   contentType?: string;
 }
 
@@ -205,8 +205,8 @@ export class MetadataAccumulator {
         if (a?.path) attachment.path = a.path;
         if (a?.body !== undefined) {
           attachment.content = typeof a.body === 'string'
-            ? a.body
-            : new TextDecoder().decode(a.body);
+            ? Buffer.from(a.body, a.bodyEncoding === 'utf-8' ? 'utf8' : 'base64')
+            : Buffer.from(a.body);
         }
         if (a?.contentType) attachment.contentType = a.contentType;
         // Inside qase.step() the attachment belongs to that step, as in the other reporters.

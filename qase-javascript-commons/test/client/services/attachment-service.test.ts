@@ -211,6 +211,33 @@ describe('AttachmentService', () => {
       expect(result).toEqual(['h1']);
     });
 
+    it('uploads string content as text, even when it looks like base64', async () => {
+      api.uploadAttachment.mockResolvedValue({ data: { result: [{ hash: 'h1' }, { hash: 'h2' }] } });
+
+      const looksLikeBase64 = makeAttachment({ file_name: 'a.txt', size: 0, content: 'hello' });
+      const hash = makeAttachment({ file_name: 'b.txt', size: 0, content: 'deadbeef1234' });
+      await service.uploadAttachments('PROJ', [looksLikeBase64, hash], true);
+
+      const sent = api.uploadAttachment.mock.calls[0][1] as { name: string, value: Buffer }[];
+      expect(sent.map(d => d.value.toString('utf8'))).toEqual(['hello', 'deadbeef1234']);
+      expect(looksLikeBase64.size).toBe(5);
+      expect(hash.size).toBe(12);
+    });
+
+    it('uploads Buffers, including ones serialized to JSON, as binary', async () => {
+      api.uploadAttachment.mockResolvedValue({ data: { result: [{ hash: 'h1' }, { hash: 'h2' }] } });
+
+      const png = Buffer.from([137, 80, 78, 71]);
+      const revived = JSON.parse(JSON.stringify({ content: png })).content as Buffer;
+      await service.uploadAttachments('PROJ', [
+        makeAttachment({ size: 0, content: png }),
+        makeAttachment({ size: 0, content: revived }),
+      ], true);
+
+      const sent = api.uploadAttachment.mock.calls[0][1] as { value: Buffer }[];
+      expect(sent.map(d => d.value)).toEqual([png, png]);
+    });
+
     it('should return empty array when all attachments are invalid', async () => {
       const result = await service.uploadAttachments('PROJ', [makeAttachment({ size: 0, content: undefined, file_path: undefined })], true);
       expect(result).toEqual([]);

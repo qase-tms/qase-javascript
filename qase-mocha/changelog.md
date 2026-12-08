@@ -1,3 +1,9 @@
+# mocha-qase-reporter@1.9.1
+
+## Changed
+
+- Requires `qase-javascript-commons` 2.12.0, in step with the other reporters: text attachments that looked like base64 are no longer decoded, and runs created on CI carry the build link, branch and commit.
+
 # mocha-qase-reporter@1.9.0
 
 ## Added

@@ -56,6 +56,7 @@ export const envToConfig = (env: EnvType): ConfigType => ({
       title: env[EnvRunEnum.title],
       description: env[EnvRunEnum.description],
       complete: env[EnvRunEnum.complete],
+      ciInfo: env[EnvRunEnum.ciInfo],
       tags: env[EnvRunEnum.tags]?.split(',').map(tag => tag.trim()),
       externalLink: env[EnvRunEnum.externalLink] ? (() => {
         try {

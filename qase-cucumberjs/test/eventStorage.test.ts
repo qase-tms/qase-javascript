@@ -76,6 +76,23 @@ describe('EventStorage', () => {
     expect(storage.getAttachments('missing')).toEqual([]);
   });
 
+  it('addAttachment decodes the body by its content encoding', () => {
+    storage.addAttachment({
+      testCaseStartedId: 'tcs1',
+      mediaType: 'image/png',
+      body: Buffer.from([137, 80]).toString('base64'),
+      contentEncoding: 'BASE64',
+    } as any);
+    storage.addAttachment({
+      testCaseStartedId: 'tcs1',
+      mediaType: 'text/plain',
+      body: 'hello',
+      contentEncoding: 'IDENTITY',
+    } as any);
+
+    expect(storage.getAttachments('tcs1').map((a) => a.content)).toEqual([Buffer.from([137, 80]), Buffer.from('hello')]);
+  });
+
   it('addTestStepFinished / getTestStepFinished round-trip', () => {
     const finished = { testStepId: 's1', testCaseStartedId: 'tcs1', testStepResult: { status: 'PASSED', duration: { seconds: 0, nanos: 0 } } } as unknown as TestStepFinished;
     storage.addTestStepFinished(finished);
@@ -131,7 +148,7 @@ describe('EventStorage', () => {
     storage.addAttachment({ testCaseStartedId: 'tcs1', testStepId: 'step1', mediaType: 'text/plain', body: 'a' } as any);
     storage.addAttachment({ testCaseStartedId: 'tcs2', testStepId: 'step1', mediaType: 'text/plain', body: 'b' } as any);
     expect(storage.getAttachments('tcs1')).toEqual([]);
-    expect(storage.getStepAttachments('tcs1', 'step1').map((a) => a.content)).toEqual(['a']);
-    expect(storage.getStepAttachments('tcs2', 'step1').map((a) => a.content)).toEqual(['b']);
+    expect(storage.getStepAttachments('tcs1', 'step1').map((a) => String(a.content))).toEqual(['a']);
+    expect(storage.getStepAttachments('tcs2', 'step1').map((a) => String(a.content))).toEqual(['b']);
   });
 });
