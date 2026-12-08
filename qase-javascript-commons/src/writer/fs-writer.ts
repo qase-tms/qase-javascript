@@ -6,6 +6,7 @@ import { WriterInterface } from './writer-interface';
 import { TestResultType, Attachment, Report } from '../models';
 import { FormatterInterface, JsonFormatter, JsonpFormatter } from '../formatter';
 import { FormatEnum } from './driver-enum';
+import { attachmentContentToBuffer } from '../utils/attachment-content';
 
 export interface FsWriterOptionsType {
   path?: string | undefined;
@@ -74,7 +75,7 @@ export class FsWriter implements WriterInterface {
         continue;
       }
 
-      writeFileSync(filePath, attachment.content as string | NodeJS.ArrayBufferView);
+      writeFileSync(filePath, attachmentContentToBuffer(attachment.content));
       attachment.file_path = filePath;
     }
 

@@ -74,7 +74,7 @@ test('Test with text attachment', withQase(async ({ qase }) => {
 
 ### Binary Content (Screenshots)
 
-`content` accepts only a string. Attach binary files such as screenshots by path:
+Attach binary files such as screenshots by path, or pass the bytes as a `Buffer` (see [Binary Content](#binary-content)):
 
 ```typescript
 import { withQase } from 'vitest-qase-reporter/vitest';
@@ -155,7 +155,7 @@ Attach content to the test case. Available on the `qase` object passed to the `w
 attach(attach: {
   name?: string;
   type?: string;
-  content?: string;
+  content?: string | Buffer;
   paths?: string[];
 }): Promise<void>
 ```
@@ -163,7 +163,7 @@ attach(attach: {
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `paths` | `string[]` | No* | Paths to files to attach (file name and MIME type are taken from each path) |
-| `content` | `string` | No* | Content to attach |
+| `content` | `string \| Buffer` | No* | Content to attach. A string is attached as text |
 | `name` | `string` | No | File name for `content` (default: `attachment`) |
 | `type` | `string` | No | MIME type for `content` (default: `application/octet-stream`) |
 
@@ -262,19 +262,16 @@ test('Test with structured data logging', withQase(async ({ qase }) => {
 
 ### Binary Content
 
-Write binary data to a file and attach it by path:
+Pass binary data as a `Buffer`:
 
 ```typescript
 import { withQase } from 'vitest-qase-reporter/vitest';
 import { test, expect } from 'vitest';
-import fs from 'fs';
 
 test('Test with binary data attachment', withQase(async ({ qase }) => {
   const imageData = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
-  const filePath = './test/output/test-image.png';
 
-  fs.writeFileSync(filePath, imageData);
-  await qase.attach({ paths: [filePath] });
+  await qase.attach({ name: 'pixel.png', content: imageData, type: 'image/png' });
 
   expect(imageData).toBeDefined();
 }));
@@ -304,7 +301,7 @@ Large attachments may slow down test execution. Consider:
 
 ### Binary Data Issues
 
-`content` is sent as a string, so binary data (images, archives) passed as `content` is not preserved. Write it to a file and attach it with `paths` instead.
+A string `content` is attached as text. Pass binary data (images, archives) as a `Buffer`, or write it to a file and attach it with `paths`.
 
 ---
 

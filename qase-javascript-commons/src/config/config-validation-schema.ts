@@ -157,6 +157,10 @@ export const configValidationSchema = {
               type: 'boolean',
               nullable: true,
             },
+            ciInfo: {
+              type: 'boolean',
+              nullable: true,
+            },
             tags: {
               type: 'array',
               items: {
@@ -292,6 +296,7 @@ export const configValidationSchema = {
                   title: { type: 'string', nullable: true },
                   description: { type: 'string', nullable: true },
                   complete: { type: 'boolean', nullable: true },
+                  ciInfo: { type: 'boolean', nullable: true },
                   tags: {
                     type: 'array',
                     items: { type: 'string' },

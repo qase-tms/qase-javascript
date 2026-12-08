@@ -97,7 +97,7 @@ describe('FsWriter', () => {
 
       expect(mockMkdirSync).toHaveBeenCalledWith('test-path/attachments', { recursive: true });
       expect(mockCopyFileSync).toHaveBeenCalledWith('/source/file1.txt', 'test-path/attachments/1-file1.txt');
-      expect(mockWriteFileSync).toHaveBeenCalledWith('test-path/attachments/2-file2.txt', 'content2');
+      expect(mockWriteFileSync).toHaveBeenCalledWith('test-path/attachments/2-file2.txt', Buffer.from('content2'));
       expect(result[0]?.file_path).toBe('test-path/attachments/1-file1.txt');
       expect(result[1]?.file_path).toBe('test-path/attachments/2-file2.txt');
     });

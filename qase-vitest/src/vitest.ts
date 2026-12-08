@@ -23,7 +23,7 @@ export const addQaseProjects = (name: string, mapping: ProjectMapping): string =
 };
 
 // Type for annotate function from Vitest
-type AnnotateFunction = (message: string, options?: unknown) => Promise<void>;
+type AnnotateFunction = (message: string, type?: unknown, attachment?: unknown) => Promise<void>;
 
 interface RetriedTask {
   result?: { retryCount?: number; repeatCount?: number };
@@ -45,7 +45,7 @@ export interface QaseWrapper {
   attach(attach: {
     name?: string;
     type?: string;
-    content?: string;
+    content?: string | Buffer;
     paths?: string[];
   }): Promise<void>;
 }
@@ -235,7 +235,7 @@ const createQaseWrapper = (annotate: AnnotateFunction): QaseWrapper => {
     async attach(attach: {
       name?: string;
       type?: string;
-      content?: string;
+      content?: string | Buffer;
       paths?: string[];
     }): Promise<void> {
       if (attach.paths) {
@@ -243,26 +243,20 @@ const createQaseWrapper = (annotate: AnnotateFunction): QaseWrapper => {
           const attachmentName = path.basename(file);
           const contentType: string = getMimeTypes(file);
 
-          await annotate(`Qase Attachment: ${attachmentName}`, {
-            type: 'qase-attachment',
-            body: attachmentName,
-            attachment: {
-              path: file,
-              contentType: contentType
-            }
+          await annotate(`Qase Attachment: ${attachmentName}`, 'qase-attachment', {
+            path: file,
+            contentType,
           });
         }
         return;
       }
 
       if (attach.content) {
-        await annotate(`Qase Attachment: ${attach.name ?? 'attachment'}`, {
-          type: 'qase-attachment',
-          body: attach.content,
-          attachment: {
-            contentType: attach.type ?? 'application/octet-stream',
-            body: attach.content
-          }
+        // Encoded here rather than left to Vitest, which reads a string body as base64 by default.
+        await annotate(`Qase Attachment: ${attach.name ?? 'attachment'}`, 'qase-attachment', {
+          contentType: attach.type ?? 'application/octet-stream',
+          body: Buffer.from(attach.content).toString('base64'),
+          bodyEncoding: 'base64',
         });
       }
     }

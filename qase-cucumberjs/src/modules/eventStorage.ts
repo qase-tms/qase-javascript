@@ -1,5 +1,6 @@
 import {
   Attachment as Attach,
+  AttachmentContentEncoding,
   Examples,
   GherkinDocument,
   Pickle,
@@ -153,7 +154,7 @@ export class EventStorage {
       file_name: EventStorage.getFileNameFromMediaType(attachment.mediaType),
       mime_type: attachment.mediaType,
       file_path: null,
-      content: attachment.body,
+      content: Buffer.from(attachment.body, attachment.contentEncoding === AttachmentContentEncoding.BASE64 ? 'base64' : 'utf8'),
       size: 0,
       id: uuidv4(),
     });

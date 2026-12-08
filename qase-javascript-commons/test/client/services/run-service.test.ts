@@ -3,6 +3,9 @@ import { expect } from '@jest/globals';
 import { RunService } from '../../../src/client/services/run-service';
 import { LoggerInterface } from '../../../src/utils/logger';
 import { ConfigurationService } from '../../../src/client/services/configuration-service';
+import { mkdtempSync, readFileSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 
 const silentLogger = (): jest.Mocked<LoggerInterface> => ({
   log: jest.fn(),
@@ -48,7 +51,15 @@ describe('RunService', () => {
   let configService: jest.Mocked<ConfigurationService>;
   let service: RunService;
 
+  const originalEnv = process.env;
+  afterEach(() => {
+    process.env = originalEnv;
+  });
+
   beforeEach(() => {
+    // These tests also run on GitHub Actions; start every test outside any CI.
+    process.env = Object.fromEntries(Object.entries(originalEnv).filter(([key]) =>
+      !/^(CI|GITHUB_|GITLAB_|TF_BUILD|CIRCLECI|JENKINS_URL)/.test(key)));
     logger = silentLogger();
     runsApi = mockRunsApi();
     envsApi = mockEnvironmentsApi();
@@ -115,6 +126,33 @@ describe('RunService', () => {
       expect(runsApi.runUpdateExternalIssue).toHaveBeenCalled();
     });
 
+    it('adds the CI build to the run description, after the configured one', async () => {
+      runsApi.createRun.mockResolvedValue({ data: { result: { id: 100 } } });
+      process.env = {
+        ...process.env,
+        GITHUB_ACTIONS: 'true',
+        GITHUB_SERVER_URL: 'https://github.com',
+        GITHUB_REPOSITORY: 'acme/shop',
+        GITHUB_RUN_ID: '7',
+        GITHUB_REF_NAME: 'main',
+        GITHUB_SHA: 'abc123',
+      };
+
+      await service.createRun(baseConfig({ run: { title: 'T', description: 'Nightly', tags: [] } }));
+      await service.createRun(baseConfig({ run: { title: 'T', description: 'Nightly', tags: [], ciInfo: false } }));
+
+      expect(runsApi.createRun.mock.calls[0]![1].description).toBe(
+        'Nightly\n\nGitHub Actions: https://github.com/acme/shop/actions/runs/7\nBranch: main\nCommit: abc123',
+      );
+      expect(runsApi.createRun.mock.calls[1]![1].description).toBe('Nightly');
+    });
+
+    it('keeps the description as configured outside CI', async () => {
+      runsApi.createRun.mockResolvedValue({ data: { result: { id: 100 } } });
+      await service.createRun(baseConfig());
+      expect(runsApi.createRun.mock.calls[0]![1].description).toBe('');
+    });
+
     it('should throw QaseError when API fails', async () => {
       runsApi.createRun.mockRejectedValue(new Error('API down'));
       const config = baseConfig();
@@ -139,6 +177,25 @@ describe('RunService', () => {
       const config = baseConfig({ run: { complete: false } });
       await expect(service.completeRun(100, config)).resolves.toBe(false);
       expect(runsApi.completeRun).not.toHaveBeenCalled();
+    });
+
+    it('links the run in the GitHub job summary', async () => {
+      const summary = join(mkdtempSync(join(tmpdir(), 'qase-summary-')), 'summary.md');
+      writeFileSync(summary, '');
+      process.env = { ...process.env, GITHUB_ACTIONS: 'true', GITHUB_STEP_SUMMARY: summary };
+
+      await service.completeRun(100, baseConfig());
+
+      expect(readFileSync(summary, 'utf8')).toBe(
+        '### Qase\n\nTest run [PROJ #100](https://app.qase.io/run/PROJ/dashboard/100)\n\n',
+      );
+    });
+
+    it('completes the run when the job summary cannot be written', async () => {
+      process.env = { ...process.env, GITHUB_ACTIONS: 'true', GITHUB_STEP_SUMMARY: join(tmpdir(), 'missing-dir', 'x', 'summary.md') };
+
+      await expect(service.completeRun(100, baseConfig())).resolves.toBe(true);
+      expect(logger.log).toHaveBeenCalledWith(expect.stringContaining('Could not write the GitHub job summary'));
     });
 
     it('should log run URL after completion', async () => {

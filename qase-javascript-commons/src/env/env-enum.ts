@@ -44,6 +44,7 @@ export enum EnvRunEnum {
   complete = 'QASE_TESTOPS_RUN_COMPLETE',
   tags = 'QASE_TESTOPS_RUN_TAGS',
   externalLink = 'QASE_TESTOPS_RUN_EXTERNAL_LINK',
+  ciInfo = 'QASE_TESTOPS_RUN_CI_INFO',
 }
 
 /**

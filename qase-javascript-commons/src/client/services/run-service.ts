@@ -12,6 +12,7 @@ import { getStartTime } from '../dateUtils';
 import { processError, getErrorMessage } from './api-error-handler';
 import { ConfigurationService } from './configuration-service';
 import chalk from 'chalk';
+import { CiInfo, describeRun, detectCi, writeGitHubJobSummary } from '../../utils/ci-info';
 
 export class RunService {
   constructor(
@@ -87,6 +88,9 @@ export class RunService {
     if (this.appUrl) {
       const runUrl = `${this.appUrl}/run/${config.project}/dashboard/${runId}`;
       this.logger.log(chalk`{blue Test run link: ${runUrl}}`);
+      if (config.run.ciInfo !== false) {
+        this.addJobSummary(config.project, runId, runUrl);
+      }
     }
 
     return true;
@@ -120,6 +124,24 @@ export class RunService {
     return data.result?.entities?.find((env: Environment) => env.slug === environment)?.id;
   }
 
+  // CI details are a convenience: nothing about them may stop a run from being created or reported.
+  private detectCi(): CiInfo | undefined {
+    try {
+      return detectCi();
+    } catch (error) {
+      this.logger.logDebug(`Could not read CI details: ${getErrorMessage(error)}`);
+      return undefined;
+    }
+  }
+
+  private addJobSummary(projectCode: string, runId: number, runUrl: string): void {
+    try {
+      writeGitHubJobSummary(projectCode, runId, runUrl);
+    } catch (error) {
+      this.logger.log(chalk`{yellow Could not write the GitHub job summary: ${getErrorMessage(error)}}`);
+    }
+  }
+
   private prepareRunObject(
     config: TestOpsOptionsType,
     environmentId?: number,
@@ -127,7 +149,9 @@ export class RunService {
   ): RunCreate {
     const runObject: RunCreate = {
       title: config.run.title ?? `Automated run ${new Date().toISOString()}`,
-      description: config.run.description ?? '',
+      description: config.run.ciInfo === false
+        ? config.run.description ?? ''
+        : describeRun(config.run.description, this.detectCi()),
       is_autotest: true,
       cases: [],
       start_time: getStartTime(),

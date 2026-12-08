@@ -42,6 +42,7 @@ export interface EnvType {
   [EnvRunEnum.complete]?: boolean;
   [EnvRunEnum.tags]?: string;
   [EnvRunEnum.externalLink]?: string;
+  [EnvRunEnum.ciInfo]?: boolean;
 
   [EnvPlanEnum.id]?: number;
 

@@ -1,3 +1,13 @@
+## 2.12.0
+
+### Added
+
+- When the reporter creates a test run on GitHub Actions, GitLab CI, Azure Pipelines, CircleCI or Jenkins, the build link, branch and commit are added to the run description, after the configured one. On GitHub Actions the completed run is also linked in the job summary. The details are read from the CI's environment variables only, and a problem with them never stops the run. Turn it off with `testops.run.ciInfo: false` (`QASE_TESTOPS_RUN_CI_INFO=false`).
+
+### Fixed
+
+- An inline attachment given as a string is uploaded as text. A string made only of base64 characters (`hello`, an id, a hex hash) used to be decoded as base64 and arrived in Qase corrupted. Binary data is passed as a `Buffer`, and a `Buffer` that went through JSON (`{ type: 'Buffer', data: [...] }`) is restored. The local report writes the same bytes.
+
 ## 2.11.0
 
 ### Added

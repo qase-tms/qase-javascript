@@ -68,6 +68,7 @@ export default class WDIOQaseReporter extends WDIOReporter {
 
   private finalizer: ResultFinalizer;
   private output: OutputCapture | null = null;
+  private scenarioRetried = false;
 
   /**
    * @type {boolean}
@@ -147,14 +148,29 @@ export default class WDIOQaseReporter extends WDIOReporter {
     this.storage.currentFile = suite.file;
 
     if (this._options.useCucumber && suite.type === 'scenario') {
-      this._startTest(suite.title, suite.cid ?? '');
-      if (suite.tags) {
-        this.cucumberTags.applyTags(suite.tags as Tag[]);
-      }
+      this.scenarioRetried = false;
+      this._startScenario(suite);
       return;
     }
 
     this.storage.suites.push(suite.title);
+  }
+
+  /**
+   * Called by @wdio/reporter 9+ when Cucumber retries a scenario (`cucumberOpts.retry`). The
+   * failed attempt never gets a `suite:end`, so its result is dropped and the scenario starts over.
+   */
+  onSuiteRetry(suite: SuiteStats) {
+    if (!this._options.useCucumber || suite.type !== 'scenario') {
+      return;
+    }
+
+    const previous = this.storage.getCurrentTest();
+    if (previous) {
+      this.storage.items = this.storage.items.slice(0, this.storage.items.indexOf(previous));
+    }
+    this.scenarioRetried = true;
+    this._startScenario(suite);
   }
 
   override async onSuiteEnd(suite: SuiteStats) {
@@ -188,6 +204,10 @@ export default class WDIOQaseReporter extends WDIOReporter {
       const isPartiallySkipped = suiteChildren.every(item => ['passed', 'skipped'].includes(item.state ?? 'passed'));
 
       if (isPassed || isPartiallySkipped) {
+        if (this.scenarioRetried && this.reporter.isMarkAsFlaky()) {
+          const current = this.storage.getCurrentTest();
+          if (current) markResultAsFlaky(current);
+        }
         await this._endTest(TestStatusEnum.passed, null);
         return;
       }
@@ -363,6 +383,13 @@ export default class WDIOQaseReporter extends WDIOReporter {
   private _startTest(title: string, cid: string, start_time: number = Date.now().valueOf() / 1000) {
     this.lifecycle.startTest(title, cid, start_time);
     this.output?.start();
+  }
+
+  private _startScenario(suite: SuiteStats) {
+    this._startTest(suite.title, suite.cid ?? '');
+    if (suite.tags) {
+      this.cucumberTags.applyTags(suite.tags as Tag[]);
+    }
   }
 
   private _startStep(title: string) {

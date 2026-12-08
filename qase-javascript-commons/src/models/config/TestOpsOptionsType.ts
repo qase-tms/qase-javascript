@@ -59,6 +59,8 @@ export interface TestOpsRunType {
   complete?: boolean | undefined;
   tags?: string[] | undefined;
   externalLink?: TestOpsExternalLinkType | undefined;
+  /** Add the CI build link, branch and commit to the run description. Defaults to true. */
+  ciInfo?: boolean | undefined;
 }
 
 export interface TestOpsPlanType {

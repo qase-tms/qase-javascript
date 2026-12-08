@@ -7,6 +7,7 @@ import { Readable } from 'stream';
 import { Attachment } from '../../models';
 import { LoggerInterface } from '../../utils/logger';
 import { isAxiosError } from '../../utils/is-axios-error';
+import { attachmentContentToBuffer } from '../../utils/attachment-content';
 import { processError } from './api-error-handler';
 
 const MAX_FILE_SIZE = 32 * 1024 * 1024; // 32 MB per file
@@ -413,17 +414,7 @@ export class AttachmentService {
         const stats = statSync(attachment.file_path);
         attachment.size = stats.size;
       } else if (attachment.content) {
-        if (typeof attachment.content === 'string') {
-          if (attachment.content.match(/^[A-Za-z0-9+/=]+$/)) {
-            attachment.size = Buffer.from(attachment.content, 'base64').length;
-          } else {
-            attachment.size = Buffer.byteLength(attachment.content, 'utf8');
-          }
-        } else if (Buffer.isBuffer(attachment.content)) {
-          attachment.size = attachment.content.length;
-        } else {
-          attachment.size = Buffer.byteLength(String(attachment.content), 'utf8');
-        }
+        attachment.size = attachmentContentToBuffer(attachment.content).length;
       }
     } catch (error) {
       this.logger.logDebug(
@@ -443,9 +434,7 @@ export class AttachmentService {
 
     return {
       name: attachment.file_name,
-      value: typeof attachment.content === 'string'
-        ? Buffer.from(attachment.content, attachment.content.match(/^[A-Za-z0-9+/=]+$/) ? 'base64' : undefined)
-        : attachment.content,
+      value: attachmentContentToBuffer(attachment.content),
     };
   }
 }

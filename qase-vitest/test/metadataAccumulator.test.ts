@@ -153,12 +153,12 @@ describe('MetadataAccumulator.parseAnnotation', () => {
 
   it('puts an attachment made inside a step on that step', () => {
     acc.parseAnnotation('t1', mkAnnotation('Qase Step Start: outer'));
-    acc.parseAnnotation('t1', mkAnnotation('Qase Attachment: in-step.txt', { body: 'x', contentType: 'text/plain' }));
+    acc.parseAnnotation('t1', mkAnnotation('Qase Attachment: in-step.txt', { body: 'x', bodyEncoding: 'utf-8', contentType: 'text/plain' }));
     acc.parseAnnotation('t1', mkAnnotation('Qase Step End: outer'));
-    acc.parseAnnotation('t1', mkAnnotation('Qase Attachment: after.txt', { body: 'y', contentType: 'text/plain' }));
+    acc.parseAnnotation('t1', mkAnnotation('Qase Attachment: after.txt', { body: 'y', bodyEncoding: 'utf-8', contentType: 'text/plain' }));
     const m = acc.getMetadata('t1')!;
-    expect(m.steps[0]!.attachments).toEqual([{ name: 'in-step.txt', content: 'x', contentType: 'text/plain' }]);
-    expect(m.attachments).toEqual([{ name: 'after.txt', content: 'y', contentType: 'text/plain' }]);
+    expect(m.steps[0]!.attachments).toEqual([{ name: 'in-step.txt', content: Buffer.from('x'), contentType: 'text/plain' }]);
+    expect(m.attachments).toEqual([{ name: 'after.txt', content: Buffer.from('y'), contentType: 'text/plain' }]);
   });
 
   it('Qase Attachment with path stores path metadata', () => {
@@ -172,17 +172,28 @@ describe('MetadataAccumulator.parseAnnotation', () => {
     ]);
   });
 
-  it('Qase Attachment with body string stores content', () => {
+  it('decodes a string body as base64, the Vitest default', () => {
+    acc.parseAnnotation('t1', mkAnnotation('Qase Attachment: hello.txt', {
+      body: Buffer.from('hello').toString('base64'),
+      bodyEncoding: 'base64',
+      contentType: 'text/plain',
+    }));
+    acc.parseAnnotation('t1', mkAnnotation('Qase Attachment: plain.txt', { body: 'aGk=' }));
+    const m = acc.getMetadata('t1')!;
+    expect(m.attachments[0]).toEqual({ name: 'hello.txt', content: Buffer.from('hello'), contentType: 'text/plain' });
+    expect(m.attachments[1]!.content!.toString()).toBe('hi');
+  });
+
+  it('keeps a utf-8 string body and a binary body as they are', () => {
     acc.parseAnnotation('t1', mkAnnotation('Qase Attachment: data.json', {
       body: '{"a":1}',
+      bodyEncoding: 'utf-8',
       contentType: 'application/json',
     }));
+    acc.parseAnnotation('t1', mkAnnotation('Qase Attachment: img.png', { body: new Uint8Array([137, 80]) }));
     const m = acc.getMetadata('t1')!;
-    expect(m.attachments[0]).toEqual({
-      name: 'data.json',
-      content: '{"a":1}',
-      contentType: 'application/json',
-    });
+    expect(m.attachments[0]!.content!.toString()).toBe('{"a":1}');
+    expect(m.attachments[1]!.content).toEqual(Buffer.from([137, 80]));
   });
 
   it('Qase Profiler Steps annotation stores parsed steps on _profilerSteps', () => {

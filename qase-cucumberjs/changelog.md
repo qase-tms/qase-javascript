@@ -1,3 +1,9 @@
+# cucumberjs-qase-reporter@2.9.1
+
+## Fixed
+
+- Attachments are decoded by the encoding Cucumber gives them: a text attachment (`this.attach('hello')`) is sent as text, and a binary one as its bytes. Text that looked like base64 used to be decoded and arrive corrupted. Requires `qase-javascript-commons` 2.12.0.
+
 # cucumberjs-qase-reporter@2.9.0
 
 ## Added
