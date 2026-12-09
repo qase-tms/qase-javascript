@@ -1,3 +1,10 @@
+# playwright-qase-reporter@2.11.0
+
+## Added
+
+- Run only the tests of a Qase test plan: with `testops.plan.filter` (`QASE_TESTOPS_PLAN_FILTER=true`) and `testops.plan.id`, tests whose Qase IDs (title or `QaseID` annotation) are not in the plan are left out of the run, and nothing is sent for them. Requires Playwright 1.62+; older versions log a warning and run every test. See `docs/TEST_PLAN.md`.
+- Requires `qase-javascript-commons` 2.13.0.
+
 # playwright-qase-reporter@2.10.1
 
 ## Changed

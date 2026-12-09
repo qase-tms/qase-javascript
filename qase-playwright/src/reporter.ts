@@ -10,6 +10,8 @@ import {
   composeOptions,
   ConfigLoader,
   ConfigType,
+  isTestPlanFilterOn,
+  loadTestPlanFilter,
   QaseReporter,
   ReporterInterface,
   TestStatusEnum,
@@ -22,6 +24,7 @@ import { MetadataExtractor } from './metadata-extractor';
 import { ResultBuilder } from './result-builder';
 import { readErrorContext } from './error-context';
 import { configSchema } from './configSchema';
+import { excludeTestsOutsidePlan, PlanPreprocessParams } from './test-plan';
 
 export type PlaywrightQaseOptionsType = Omit<ConfigType, 'reporterOptions'> & {
   framework?: ReporterOptionsType;
@@ -76,6 +79,10 @@ export class PlaywrightQaseReporter implements Reporter {
    */
   private uploadAttachments = true;
 
+  private commonOptions: ConfigType;
+
+  private preprocessed = false;
+
   /**
    * @param {PlaywrightQaseOptionsType} options
    * @param {ConfigLoaderInterface} configLoader
@@ -96,6 +103,7 @@ export class PlaywrightQaseReporter implements Reporter {
       options.framework,
     );
     this.uploadAttachments = composedOptions.testops?.uploadAttachments ?? true;
+    this.commonOptions = composedOptions;
 
     this.reporter = QaseReporter.getInstance({
       ...composedOptions,
@@ -124,7 +132,25 @@ export class PlaywrightQaseReporter implements Reporter {
     this.stepIndex.cacheStep(step, test);
   }
 
+  /**
+   * Leaves out the tests that are not in the Qase test plan when `testops.plan.filter` is on.
+   * Playwright calls it before onBegin since 1.62; on older versions it is never called.
+   */
+  public async preprocess(params: PlanPreprocessParams): Promise<void> {
+    this.preprocessed = true;
+    const plan = await loadTestPlanFilter(this.commonOptions);
+    if (!plan) return;
+    const excluded = excludeTestsOutsidePlan(plan, params);
+    console.log(`qase: ${excluded} test(s) are not in test plan ${plan.planId} and will not run`);
+  }
+
   public onBegin(): void {
+    if (!this.preprocessed && isTestPlanFilterOn(this.commonOptions)) {
+      console.warn(
+        'qase: testops.plan.filter is on, but Playwright did not call Reporter.preprocess() '
+        + '(it needs Playwright 1.62 or newer): the test plan is not applied and every test runs.',
+      );
+    }
     this.reporter.startTestRun();
   }
 

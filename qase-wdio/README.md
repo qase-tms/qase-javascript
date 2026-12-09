@@ -359,6 +359,31 @@ it(qase.projects({ PROJ1: [1], PROJ2: [2] }, 'Multi-project test'), () => {
 
 For detailed information, see the [Multi-Project Support Guide](https://github.com/qase-tms/qase-javascript/blob/main/qase-wdio/docs/MULTI_PROJECT.md).
 
+## Running a Qase Test Plan
+
+To run only the tests linked to the cases of a Qase test plan, register `QaseWdioService` and turn the filter on in `qase.config.json` or the environment:
+
+```javascript
+// wdio.conf.js
+const { QaseWdioService } = require('wdio-qase-reporter');
+
+exports.config = {
+  // ... other config
+  services: [[QaseWdioService, {}]],
+};
+```
+
+```bash
+QASE_TESTOPS_PLAN_ID=12 QASE_TESTOPS_PLAN_FILTER=true npx wdio run wdio.conf.js
+```
+
+| Option | Environment Variable | Description |
+|--------|---------------------|-------------|
+| `testops.plan.filter` | `QASE_TESTOPS_PLAN_FILTER` | Run only the tests of the plan in `testops.plan.id` (default `false`) |
+| `testops.plan.includeTestsWithoutId` | `QASE_TESTOPS_PLAN_INCLUDE_TESTS_WITHOUT_ID` | Also run tests without a Qase ID (default `false`) |
+
+Works with Mocha, Jasmine and Cucumber. For details, see the [Test Plan Guide](https://github.com/qase-tms/qase-javascript/blob/main/qase-wdio/docs/TEST_PLAN.md).
+
 ## Network Profiler
 
 The Network Profiler automatically captures outgoing HTTP requests made during test execution and reports them as REQUEST-type steps in Qase TestOps.
@@ -410,6 +435,7 @@ exports.config = {
 | [Attachments](https://github.com/qase-tms/qase-javascript/blob/main/qase-wdio/docs/ATTACHMENTS.md) | Adding screenshots, logs, and files to test results |
 | [Steps](https://github.com/qase-tms/qase-javascript/blob/main/qase-wdio/docs/STEPS.md) | Defining test steps for detailed reporting |
 | [Multi-Project Support](https://github.com/qase-tms/qase-javascript/blob/main/qase-wdio/docs/MULTI_PROJECT.md) | Reporting to multiple Qase projects |
+| [Test Plan](https://github.com/qase-tms/qase-javascript/blob/main/qase-wdio/docs/TEST_PLAN.md) | Running only the tests of a Qase test plan |
 | [Upgrade Guide](https://github.com/qase-tms/qase-javascript/blob/main/qase-wdio/docs/UPGRADE.md) | Migration guide for breaking changes |
 | [Configuration Reference](https://github.com/qase-tms/qase-javascript/blob/main/qase-javascript-commons/README.md) | Full configuration options |
 

@@ -45,6 +45,8 @@ export interface EnvType {
   [EnvRunEnum.ciInfo]?: boolean;
 
   [EnvPlanEnum.id]?: number;
+  [EnvPlanEnum.filter]?: boolean;
+  [EnvPlanEnum.includeTestsWithoutId]?: boolean;
 
   [EnvBatchEnum.size]?: number;
 

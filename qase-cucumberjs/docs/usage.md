@@ -456,6 +456,16 @@ module.exports = {
 npx cucumber-js --profile default
 ```
 
+### Running a Qase Test Plan
+
+Run only the scenarios linked to the cases of a Qase test plan: add `plugin: ['cucumberjs-qase-reporter/plan']` to the Cucumber config (Cucumber 12.5+) and run with the filter on:
+
+```sh
+QASE_TESTOPS_PLAN_ID=12 QASE_TESTOPS_PLAN_FILTER=true npx cucumber-js
+```
+
+Scenarios are matched by their `@QaseID` / `@Q-` tags. See [Running a Qase Test Plan](TEST_PLAN.md) for details.
+
 ---
 
 ## Complete Examples

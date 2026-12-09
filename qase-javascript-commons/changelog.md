@@ -1,3 +1,10 @@
+## 2.13.0
+
+### Added
+
+- Run only the tests of a Qase test plan: with `testops.plan.filter` (`QASE_TESTOPS_PLAN_FILTER=true`) the plan in `testops.plan.id` is loaded once per run and shared with worker processes, and reporters run only the tests linked to its cases. Tests without a Qase ID are left out unless `testops.plan.includeTestsWithoutId` (`QASE_TESTOPS_PLAN_INCLUDE_TESTS_WITHOUT_ID=true`) is set. Results of tests outside the plan are not sent, and a result for several cases is sent only to the cases in the plan. If the plan cannot be loaded, the run stops with an error. Without `filter`, `testops.plan.id` only links the run to the plan, as before.
+- `loadTestPlanFilter`, `TestPlanFilter` and `isTestPlanFilterOn` for reporters and framework configs.
+
 ## 2.12.0
 
 ### Added

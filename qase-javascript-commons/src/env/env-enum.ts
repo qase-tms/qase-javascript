@@ -52,6 +52,8 @@ export enum EnvRunEnum {
  */
 export enum EnvPlanEnum {
   id = 'QASE_TESTOPS_PLAN_ID',
+  filter = 'QASE_TESTOPS_PLAN_FILTER',
+  includeTestsWithoutId = 'QASE_TESTOPS_PLAN_INCLUDE_TESTS_WITHOUT_ID',
 }
 
 /**

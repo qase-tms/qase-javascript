@@ -1,3 +1,10 @@
+# cucumberjs-qase-reporter@2.10.0
+
+## Added
+
+- Run only the tests of a Qase test plan: with `plugin: ['cucumberjs-qase-reporter/plan']`, `testops.plan.filter` (`QASE_TESTOPS_PLAN_FILTER=true`) and `testops.plan.id`, scenarios whose Qase ID tags are not in the plan do not run, and nothing is sent for them. Requires Cucumber 12.5+; without the plugin a warning is logged. See `docs/TEST_PLAN.md`.
+- Requires `qase-javascript-commons` 2.13.0.
+
 # cucumberjs-qase-reporter@2.9.1
 
 ## Fixed

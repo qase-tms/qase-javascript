@@ -1,3 +1,10 @@
+# vitest-qase-reporter@1.12.0
+
+## Added
+
+- Run only the tests of a Qase test plan: with `testops.plan.filter` (`QASE_TESTOPS_PLAN_FILTER=true`) and `testops.plan.id`, tests whose names carry no Qase ID of the plan do not run, and nothing is sent for them. Combines with `-t`. See `docs/TEST_PLAN.md`.
+- Requires `qase-javascript-commons` 2.13.0.
+
 # vitest-qase-reporter@1.11.0
 
 ## Added

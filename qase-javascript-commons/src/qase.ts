@@ -16,6 +16,7 @@ import { OptionsResolver, ResolvedOptions } from './qase/options-resolver';
 import { ReporterFactory } from './qase/reporter-factory';
 import { StatusProcessor } from './qase/status-processor';
 import { FallbackCoordinator } from './reporters/shared/fallback-coordinator';
+import { loadTestPlanFilter, TestPlanFilter } from './plan/test-plan-filter';
 
 const CAPTURE_LOGS_WARNED_ENV = 'QASE_CAPTURE_LOGS_WARNED';
 
@@ -72,6 +73,7 @@ export class QaseReporter implements ReporterInterface {
   private readonly fallback: FallbackCoordinator;
 
   private startTestRunOperation?: Promise<void> | undefined;
+  private testPlan: Promise<TestPlanFilter | undefined> | undefined;
 
   /**
    * @param {OptionsType} options
@@ -267,7 +269,7 @@ export class QaseReporter implements ReporterInterface {
   public async addTestResult(result: TestResultType): Promise<void> {
     if (this.fallback.isDisabled()) return;
 
-    const processed = this.statusProcessor.process(result);
+    const processed = await this.applyTestPlan(this.statusProcessor.process(result));
     if (!processed) return;
 
     await this.startTestRunOperation;
@@ -276,6 +278,22 @@ export class QaseReporter implements ReporterInterface {
       (r) => r.addTestResult(processed),
       'add the result',
     );
+  }
+
+  // Frameworks that can only skip a test, not leave it out, still report the tests outside the
+  // plan; they are dropped here, as are the IDs of a multi-ID result that are not in the plan.
+  private async applyTestPlan(result: TestResultType | null): Promise<TestResultType | null> {
+    if (!result || !this.options.testops?.plan?.filter) return result;
+    this.testPlan ??= loadTestPlanFilter(this.options, { log: (m) => this.logger.logDebug(m) })
+      .catch((error: unknown) => {
+        this.logger.logError('Cannot apply the Qase test plan to the results:', error);
+        return undefined;
+      });
+    const plan = await this.testPlan;
+    if (!plan) return result;
+    const kept = plan.apply(result);
+    if (!kept) this.logger.logDebug(`Result of "${result.title}" is not sent: the test is not in test plan ${plan.planId}`);
+    return kept;
   }
 
   public startTestRun(): void {

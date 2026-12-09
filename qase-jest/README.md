@@ -12,6 +12,7 @@ Qase Jest Reporter enables seamless integration between your Jest tests and [Qas
 - Report test results with rich metadata (fields, attachments, steps)
 - Support for parameterized tests
 - Multi-project reporting support
+- Run only the tests of a Qase test plan
 - Flexible configuration (file, environment variables, Jest config)
 - Network Profiler for automatic HTTP request capture
 
@@ -235,6 +236,21 @@ module.exports = {
 };
 ```
 
+### Running a Qase Test Plan
+
+To run only the tests linked to the cases of a Qase test plan, turn the plan filter on. The reporter loads the plan before the tests start and removes the other tests from each file; the Jest config needs no other change.
+
+```bash
+QASE_TESTOPS_PLAN_ID=12 QASE_TESTOPS_PLAN_FILTER=true npx jest
+```
+
+| Option | Environment Variable | Description |
+|--------|---------------------|-------------|
+| `testops.plan.filter` | `QASE_TESTOPS_PLAN_FILTER` | Run only the tests of the plan in `testops.plan.id` |
+| `testops.plan.includeTestsWithoutId` | `QASE_TESTOPS_PLAN_INCLUDE_TESTS_WITHOUT_ID` | Also run tests without a Qase ID |
+
+See [Running a Qase Test Plan](docs/TEST_PLAN.md) for matching rules and limitations.
+
 ## Network Profiler
 
 The Network Profiler automatically captures outgoing HTTP requests made during test execution and reports them as REQUEST-type steps in Qase TestOps.
@@ -276,6 +292,7 @@ The profiler records requests made in the process that runs the reporter, so run
 | [Attachments](docs/ATTACHMENTS.md) | Adding screenshots, logs, and files to test results |
 | [Steps](docs/STEPS.md) | Defining test steps for detailed reporting |
 | [Multi-Project Support](docs/MULTI_PROJECT.md) | Reporting to multiple Qase projects |
+| [Running a Qase Test Plan](docs/TEST_PLAN.md) | Running only the tests of a Qase test plan |
 | [Upgrade Guide](docs/UPGRADE.md) | Migration guide for breaking changes |
 
 ## Examples

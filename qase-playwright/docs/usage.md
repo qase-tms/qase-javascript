@@ -512,11 +512,19 @@ npx playwright test
 ### With Test Plan
 
 ```bash
-# Execute tests from a specific test plan
+# Link the created run to a test plan; every test still runs
 QASE_MODE=testops \
 QASE_TESTOPS_PLAN_ID=123 \
 npx playwright test
+
+# Run only the tests of the plan (Playwright 1.62+)
+QASE_MODE=testops \
+QASE_TESTOPS_PLAN_ID=123 \
+QASE_TESTOPS_PLAN_FILTER=true \
+npx playwright test
 ```
+
+With `QASE_TESTOPS_PLAN_FILTER=true`, tests that are not linked to a case of the plan are not executed. See [Running a Qase Test Plan](TEST_PLAN.md) for how tests are matched and how this combines with `--grep` and `--shard`.
 
 ### With Existing Test Run
 
@@ -1046,4 +1054,5 @@ my-project/
 - [Attachments Guide](ATTACHMENTS.md)
 - [Steps Guide](STEPS.md)
 - [Multi-Project Support](MULTI_PROJECT.md)
+- [Running a Test Plan](TEST_PLAN.md)
 - [Upgrade Guide](UPGRADE.md)

@@ -4,6 +4,8 @@ import { EventEmitter } from 'events';
 import { Formatter } from '@cucumber/cucumber';
 import { Envelope, AttachmentContentEncoding } from '@cucumber/messages';
 import { CucumberQaseReporter } from '../src/reporter';
+import { setPlanPluginState } from '../src/modules/testPlan';
+import { composeOptions } from 'qase-javascript-commons';
 
 interface QaseReporterMock {
   addTestResult: jest.Mock;
@@ -39,6 +41,7 @@ jest.mock('qase-javascript-commons', () => ({
   ConfigLoader: jest.fn().mockImplementation(() => ({ 
     load: jest.fn(() => ({})) 
   })),
+  isTestPlanFilterOn: jest.requireActual<typeof import('qase-javascript-commons')>('qase-javascript-commons').isTestPlanFilterOn,
 }));
 
 jest.mock('../src/storage', () => ({
@@ -153,5 +156,43 @@ describe('CucumberQaseReporter', () => {
     } as unknown as Envelope;
     eventBroadcaster.emit('envelope', testRunStartedEnvelope);
     expect(qaseReporterMock.startTestRun).toHaveBeenCalled();
+  });
+  describe('test plan', () => {
+    const planOn = { testops: { plan: { id: 5, filter: true } } };
+    let warn: jest.SpyInstance;
+
+    beforeEach(() => {
+      warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      warn.mockRestore();
+      setPlanPluginState(undefined);
+    });
+
+    it('warns when the plan filter is on but the plan plugin did not run', () => {
+      (composeOptions as jest.Mock).mockReturnValueOnce(planOn);
+      createReporter();
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("cucumberjs-qase-reporter/plan"));
+    });
+
+    it('warns when the plan plugin ran without the plan filter', () => {
+      setPlanPluginState('off');
+      (composeOptions as jest.Mock).mockReturnValueOnce(planOn);
+      createReporter();
+      expect(warn).toHaveBeenCalled();
+    });
+
+    it('does not warn when the plan plugin applied the plan', () => {
+      setPlanPluginState('applied');
+      (composeOptions as jest.Mock).mockReturnValueOnce(planOn);
+      createReporter();
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it('does not warn when the plan filter is off', () => {
+      createReporter();
+      expect(warn).not.toHaveBeenCalled();
+    });
   });
 }); 

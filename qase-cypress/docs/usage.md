@@ -868,9 +868,14 @@ QASE_MODE=testops QASE_TESTOPS_API_HOST=qase.io npx cypress run
 ### With Test Plan
 
 ```bash
-# Run tests linked to specific test plan
+# Link the created run to a test plan (all tests run)
 QASE_MODE=testops QASE_TESTOPS_PLAN_ID=123 npx cypress run
+
+# Run only the tests of the test plan
+QASE_MODE=testops QASE_TESTOPS_PLAN_ID=123 QASE_TESTOPS_PLAN_FILTER=true npx cypress run
 ```
+
+Running only the tests of a plan needs `return` before the plugin call in `setupNodeEvents` and the `cypress-qase-reporter/support` import. See [Running a Qase Test Plan](TEST_PLAN.md).
 
 ### With Existing Test Run
 

@@ -443,11 +443,19 @@ npx jest
 ### With Test Plan
 
 ```bash
-# Execute tests from a specific test plan
+# Link the created run to a test plan (all tests run)
 QASE_MODE=testops \
 QASE_TESTOPS_PLAN_ID=123 \
 npx jest
+
+# Run only the tests of the plan
+QASE_MODE=testops \
+QASE_TESTOPS_PLAN_ID=123 \
+QASE_TESTOPS_PLAN_FILTER=true \
+npx jest
 ```
+
+With `QASE_TESTOPS_PLAN_FILTER=true`, the reporter loads the plan before the tests start and runs only the tests whose title carries one of its case IDs (`qase(1, 'name')`). See [Running a Qase Test Plan](TEST_PLAN.md) for details.
 
 ### With Existing Test Run
 
@@ -642,13 +650,11 @@ test(qase(1, 'Test with failure screenshot'), async () => {
 
 ### Run Subset with Qase Test Plan
 
-```javascript
-// Use qasectl to filter tests by test plan
-// See: https://github.com/qase-tms/qasectl
-
-// Run tests:
-// npx jest --testNamePattern="$(cat qase.env | grep QASE_FILTERED_RESULTS | cut -d'=' -f2)"
+```bash
+QASE_TESTOPS_PLAN_ID=123 QASE_TESTOPS_PLAN_FILTER=true npx jest
 ```
+
+Only the tests linked to the cases of plan 123 run. See [Running a Qase Test Plan](TEST_PLAN.md).
 
 ### Report API Test Results
 

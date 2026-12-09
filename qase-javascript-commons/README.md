@@ -70,6 +70,8 @@ All configuration options are listed in the table below:
 | External link to associate with test run (e.g., Jira ticket)                                                          | `testops.run.externalLink` | `QASE_TESTOPS_RUN_EXTERNAL_LINK` | undefined                              | No       | JSON object with `type` (`jiraCloud` or `jiraServer`) and `link` (e.g., `PROJ-123`) |
 | Add the CI build link, branch and commit to the run description, and link the run in the GitHub Actions job summary (see [CI Information](#ci-information)) | `testops.run.ciInfo` | `QASE_TESTOPS_RUN_CI_INFO` | `True` | No | `True`, `False` |
 | Qase test plan ID                                                                                                     | `testops.plan.id`          | `QASE_TESTOPS_PLAN_ID`          |  undefined                              | No       | Any integer                |
+| Run only the tests of the plan in `testops.plan.id` (see [Running a Test Plan](#running-a-test-plan)) | `testops.plan.filter` | `QASE_TESTOPS_PLAN_FILTER` | `False` | No | `True`, `False` |
+| With `testops.plan.filter`, also run tests that have no Qase ID | `testops.plan.includeTestsWithoutId` | `QASE_TESTOPS_PLAN_INCLUDE_TESTS_WITHOUT_ID` | `False` | No | `True`, `False` |
 | Size of batch for sending test results                                                                                | `testops.batch.size`       | `QASE_TESTOPS_BATCH_SIZE`       | `200`                                   | No       | `1`–`200`                  |
 | Enable defects for failed test cases                                                                                  | `testops.defect`           | `QASE_TESTOPS_DEFECT`           | `False`                                 | No       | `True`, `False`            |
 | Enable/disable attachment uploads                                                                                     | `testops.uploadAttachments`        | `QASE_TESTOPS_UPLOAD_ATTACHMENTS`       | `true`                                  | No       | `True`, `False`            |
@@ -265,6 +267,58 @@ Supported: GitHub Actions, GitLab CI, Azure Pipelines, CircleCI and Jenkins. The
 On GitHub Actions the reporter also adds a link to the completed run to the job summary (`GITHUB_STEP_SUMMARY`). If the summary cannot be written, a warning is logged and the run is completed as usual.
 
 Set `testops.run.ciInfo` to `false` (`QASE_TESTOPS_RUN_CI_INFO=false`) to turn both off. The description of an existing run (`testops.run.id`) is not changed.
+
+## Running a Test Plan
+
+A Qase test plan lists the cases to run. With `testops.plan.filter` on, the reporter loads the plan in `testops.plan.id` before the tests start, and only the tests linked to its cases run. The other tests are not executed and nothing is sent to Qase for them.
+
+```json
+{
+  "mode": "testops",
+  "testops": {
+    "project": "DEMO",
+    "api": { "token": "<token>" },
+    "plan": { "id": 12, "filter": true }
+  }
+}
+```
+
+or, without changing the config file:
+
+```bash
+QASE_TESTOPS_PLAN_ID=12 QASE_TESTOPS_PLAN_FILTER=true npx playwright test
+```
+
+How tests are matched:
+
+- A test runs when one of its Qase IDs is a case of the plan. A test linked to cases 2 and 3 runs when the plan has case 3, and its result is sent to case 3 only.
+- The Qase ID must be known before the test starts: in the title (`qase(1, 'name')`), a Playwright annotation, a Gherkin tag (`@QaseID=1`) or TestCafe meta. An ID set inside the test body (`qase.id()`, `this.qaseId()`) is only known once the test has run, so such a test counts as a test without an ID.
+- Tests without a Qase ID do not run. Set `testops.plan.includeTestsWithoutId` (`QASE_TESTOPS_PLAN_INCLUDE_TESTS_WITHOUT_ID=true`) to run them too, for example to keep a login or setup test.
+- Cases of the plan that have no test are not run; in the created run they stay untested.
+
+What else to know:
+
+- The plan is loaded once per run and shared with worker processes. If it cannot be loaded (wrong ID, no access, network error), the run stops with an error instead of running every test.
+- Loading the plan needs `testops.project` and `testops.api.token`, in any `mode`. In `testops` mode the created run is linked to the plan, as with `testops.plan.id` alone.
+- A plan with no matching tests runs nothing; some frameworks report that as an error (for example "No tests match your filter").
+- Not supported in `testops_multi` mode.
+- Without `filter`, `testops.plan.id` only links the created run to the plan, as before.
+
+Each framework selects tests differently, and some need a line in their config:
+
+| Reporter | Setup | Requires |
+|---|---|---|
+| Playwright | none | Playwright 1.62+ |
+| Vitest | none | Vitest 3.0+ |
+| WebdriverIO | the Qase service: `services: [[QaseWdioService, {}]]` | |
+| Mocha | `--require mocha-qase-reporter/plan` | Mocha 8+ |
+| CucumberJS | `plugin: ['cucumberjs-qase-reporter/plan']` | Cucumber 12.5+ |
+| Jest | none | Jest 28+ with jest-circus (the default runner) |
+| Cypress | `return` the Qase plugin's result from `setupNodeEvents`, and import `cypress-qase-reporter/support` | |
+| TestCafe | `filter` from `testcafe-reporter-qase/plan` in `.testcaferc.js` | |
+| Newman | `npx qase-newman-plan collection.json planned.json`, then run `planned.json` | |
+
+See each reporter's `docs/TEST_PLAN.md` for the details.
 
 ## Flaky Tests
 

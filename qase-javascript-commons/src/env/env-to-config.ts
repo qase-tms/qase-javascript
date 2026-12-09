@@ -82,6 +82,8 @@ export const envToConfig = (env: EnvType): ConfigType => ({
 
     plan: {
       id: env[EnvPlanEnum.id],
+      filter: env[EnvPlanEnum.filter],
+      includeTestsWithoutId: env[EnvPlanEnum.includeTestsWithoutId],
     },
 
     batch: {

@@ -2,6 +2,19 @@ import { parseQaseIdsFromString } from 'qase-javascript-commons/internal';
 import { metadataEnum, MetadataType } from '../types';
 
 export class MetadataParser {
+  /** The Qase IDs of a test: its `QaseID` meta, or the legacy `CID`. */
+  static parseIds(meta: Record<string, string>): number[] {
+    const id = meta[metadataEnum.id];
+    if (id !== undefined && id !== '') {
+      return parseQaseIdsFromString(String(id));
+    }
+    const oldId = meta[metadataEnum.oldID];
+    if (oldId !== undefined && oldId !== '') {
+      return parseQaseIdsFromString(String(oldId));
+    }
+    return [];
+  }
+
   static parse(meta: Record<string, string>): MetadataType {
     const metadata: MetadataType = {
       QaseID: [],
@@ -16,13 +29,7 @@ export class MetadataParser {
       QaseTags: [],
     };
 
-    if (meta[metadataEnum.oldID] !== undefined && meta[metadataEnum.oldID] !== '') {
-      metadata.QaseID = parseQaseIdsFromString(meta[metadataEnum.oldID]);
-    }
-
-    if (meta[metadataEnum.id] !== undefined && meta[metadataEnum.id] !== '') {
-      metadata.QaseID = parseQaseIdsFromString(meta[metadataEnum.id]);
-    }
+    metadata.QaseID = MetadataParser.parseIds(meta);
 
     if (meta[metadataEnum.title] !== undefined && meta[metadataEnum.title] !== '') {
       metadata.QaseTitle = meta[metadataEnum.title];

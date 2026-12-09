@@ -8,6 +8,7 @@ import {
   TestResultType,
   TestStepType,
   composeOptions,
+  loadTestPlanFilter,
 } from 'qase-javascript-commons';
 import { NetworkProfiler, NetworkProfilerOptions } from 'qase-javascript-commons/profilers';
 
@@ -16,6 +17,7 @@ import { ProfilerTracker } from './modules/profilerTracker';
 import { ResultBuilder } from './modules/resultBuilder';
 import { ConsoleLogCollector } from './modules/consoleLogCollector';
 import { PROFILER_OPTIONS_KEY, profilerOptionsFrom } from './modules/workerProfiler';
+import { applyTestPlan } from './modules/testPlan';
 
 export type VitestQaseOptionsType = ConfigType;
 
@@ -26,6 +28,7 @@ export class VitestQaseReporter implements Reporter {
   private workerProfilerOptions: NetworkProfilerOptions | null;
   private consoleLogs: ConsoleLogCollector | null;
   private heldResults: TestResultType[] = [];
+  private commonOptions: ConfigType;
 
   constructor(
     options: VitestQaseOptionsType = {},
@@ -33,6 +36,7 @@ export class VitestQaseReporter implements Reporter {
   ) {
     const config = configLoader.load();
     const composedOptions = composeOptions(options, config);
+    this.commonOptions = composedOptions;
 
     this.reporter = QaseReporter.getInstance({
       ...composedOptions,
@@ -48,13 +52,22 @@ export class VitestQaseReporter implements Reporter {
     this.consoleLogs = this.reporter.isCaptureLogs() ? new ConsoleLogCollector() : null;
   }
 
-  // The setup file runs in the workers and cannot see the inline reporter options otherwise.
-  onInit?(vitest: Vitest): void {
+  async onInit?(vitest: Vitest): Promise<void> {
+    // The setup file runs in the workers and cannot see the inline reporter options otherwise.
     // Without `provide` (older Vitest) the setup file falls back to qase.config.json and env.
     (vitest as { provide?: (key: string, value: unknown) => void }).provide?.(
       PROFILER_OPTIONS_KEY,
       this.workerProfilerOptions,
     );
+
+    // Vitest awaits onInit before it collects tests, so the plan narrows the test name pattern
+    // in time. Tests outside it are reported as skipped and dropped by QaseReporter.
+    const plan = await loadTestPlanFilter(this.commonOptions).catch((error: unknown) => {
+      // Vitest prints every property of an error and of its cause; the cause of a failed plan
+      // request is the HTTP error, whose request headers hold the API token.
+      throw new Error(error instanceof Error ? error.message : String(error));
+    });
+    if (plan) applyTestPlan(vitest, plan);
   }
 
   onTestRunStart?(): void {

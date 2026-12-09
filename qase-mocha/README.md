@@ -269,6 +269,28 @@ QASE_MODE=testops npx mocha --reporter mocha-qase-reporter --reporter-options ex
 
 For detailed configuration options and examples, see the [Extra Reporters section](docs/usage.md#using-extra-reporters) in the usage guide.
 
+## Running a Qase Test Plan
+
+To run only the tests linked to the cases of a Qase test plan, add the plan filter to `.mocharc.js` and turn it on:
+
+```javascript
+module.exports = {
+  reporter: 'mocha-qase-reporter',
+  require: ['mocha-qase-reporter/plan'],
+};
+```
+
+```bash
+QASE_TESTOPS_PLAN_ID=12 QASE_TESTOPS_PLAN_FILTER=true npx mocha
+```
+
+| Option | Environment Variable | Description |
+|--------|---------------------|-------------|
+| `testops.plan.filter` | `QASE_TESTOPS_PLAN_FILTER` | Run only the tests of the plan in `testops.plan.id` (default `false`) |
+| `testops.plan.includeTestsWithoutId` | `QASE_TESTOPS_PLAN_INCLUDE_TESTS_WITHOUT_ID` | Also run tests without a Qase ID (default `false`) |
+
+For details, see the [Test Plan Guide](docs/TEST_PLAN.md).
+
 ## Network Profiler
 
 The Network Profiler automatically captures outgoing HTTP requests made during test execution and reports them as REQUEST-type steps in Qase TestOps.
@@ -306,6 +328,7 @@ The Network Profiler automatically captures outgoing HTTP requests made during t
 | [Attachments](docs/ATTACHMENTS.md) | Adding screenshots, logs, and files to test results |
 | [Steps](docs/STEPS.md) | Defining test steps for detailed reporting |
 | [Multi-Project Support](docs/MULTI_PROJECT.md) | Reporting to multiple Qase projects |
+| [Test Plan](docs/TEST_PLAN.md) | Running only the tests of a Qase test plan |
 | [Upgrade Guide](docs/UPGRADE.md) | Migration guide for breaking changes |
 
 ## Examples

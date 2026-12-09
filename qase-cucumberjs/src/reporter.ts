@@ -14,6 +14,7 @@ import {
 import { NetworkProfiler } from 'qase-javascript-commons/profilers';
 import { Storage } from './storage';
 import { OutputCapture } from './modules/outputCapture';
+import { getPlanPluginState, isPlanFilterOn, PLAN_NOT_APPLIED_WARNING } from './modules/testPlan';
 
 export type CucumberQaseOptionsType = IFormatterOptions & {
   qase?: ConfigType;
@@ -59,6 +60,10 @@ export class CucumberQaseReporter extends Formatter {
     super(formatterOptions);
 
     const composedOptions = composeOptions(qase, config);
+    // Cucumber sets up plugins before formatters, so the plan plugin has run by now.
+    if (isPlanFilterOn(composedOptions) && getPlanPluginState() !== 'applied') {
+      console.warn(PLAN_NOT_APPLIED_WARNING);
+    }
     this.reporter = QaseReporter.getInstance({
       ...composedOptions,
       frameworkPackage: '@cucumber/cucumber',

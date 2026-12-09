@@ -4,6 +4,8 @@ import { JestQaseReporter } from '../src/reporter';
 import { existsSync } from 'fs';
 import { TestStepType } from 'qase-javascript-commons';
 import { METADATA_DIR_ENV, MetadataWriter, PROJECT_GLOBAL } from '../src/metadataChannel';
+import { PLAN_GLOBAL } from '../src/modules/testPlan';
+import { composeOptions } from 'qase-javascript-commons';
 
 const reporterMock = {
   startTestRun: jest.fn(),
@@ -123,9 +125,69 @@ describe('JestQaseReporter', () => {
   });
 
   describe('onRunStart', () => {
-    it('calls reporter.startTestRun', () => {
-      reporter.onRunStart();
+    it('calls reporter.startTestRun', async () => {
+      await reporter.onRunStart();
       expect(reporterMock.startTestRun).toHaveBeenCalled();
+    });
+  });
+
+  describe('test plan', () => {
+    const planSetup = require.resolve('../src/planSetup');
+    const planOptions = { testops: { project: 'DEVX', api: { token: 't' }, plan: { id: 5, filter: true } } };
+    const planEnv = { QASE_TESTOPS_PLAN_CASE_IDS: JSON.stringify({ plan: 5, cases: [1, 3], includeTestsWithoutId: false }) };
+    const saved = { ...process.env };
+
+    const planReporter = () => {
+      (composeOptions as jest.Mock).mockReturnValueOnce(planOptions);
+      return new JestQaseReporter({} as any, {} as any, undefined);
+    };
+
+    afterEach(() => {
+      process.env = { ...saved };
+    });
+
+    it('puts the plan setup file first and the plan pattern into each project', async () => {
+      Object.assign(process.env, planEnv);
+      const planned = planReporter();
+      await planned.onRunStart();
+      const config = { id: 'p', globals: {} as Record<string, unknown>, setupFilesAfterEnv: ['/user/setup.js'] };
+      planned.onTestFileStart({ path: '/a.test.js', context: { config } } as any);
+      planned.onTestFileStart({ path: '/b.test.js', context: { config } } as any);
+      expect(config.setupFilesAfterEnv).toEqual([planSetup, '/user/setup.js']);
+      const plan = config.globals[PLAN_GLOBAL] as { pattern: string; flags: string };
+      const pattern = new RegExp(plan.pattern, plan.flags);
+      expect(pattern.test('a (Qase ID: 3)')).toBe(true);
+      expect(pattern.test('a (Qase ID: 13)')).toBe(false);
+      expect(pattern.test('a')).toBe(false);
+      expect(reporterMock.startTestRun).toHaveBeenCalled();
+    });
+
+    it('leaves the project config alone when the plan filter is off', async () => {
+      await reporter.onRunStart();
+      const config = { id: 'p', globals: {}, setupFilesAfterEnv: [] as string[] };
+      reporter.onTestFileStart({ path: '/a.test.js', context: { config } } as any);
+      expect(config).toEqual({ id: 'p', globals: { [PROJECT_GLOBAL]: 'p' }, setupFilesAfterEnv: [] });
+    });
+
+    it('fails the run without starting it when the plan cannot be loaded', async () => {
+      delete process.env['QASE_TESTOPS_PLAN_CASE_IDS'];
+      (composeOptions as jest.Mock).mockReturnValueOnce({ testops: { plan: { id: 5, filter: true } } });
+      const planned = new JestQaseReporter({} as any, {} as any, undefined);
+      await expect(planned.onRunStart()).rejects.toThrow('testops.project');
+      expect(reporterMock.startTestRun).not.toHaveBeenCalled();
+    });
+
+    it('warns once when the plan cannot be added to the config', async () => {
+      Object.assign(process.env, planEnv);
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const planned = planReporter();
+      await planned.onRunStart();
+      const config = { id: 'p', globals: {}, setupFilesAfterEnv: Object.freeze([]) };
+      planned.onTestFileStart({ path: '/a.test.js', context: { config } } as any);
+      planned.onTestFileStart({ path: '/b.test.js', context: { config } } as any);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0]![0])).toContain('test plan could not be applied');
+      warn.mockRestore();
     });
   });
 
