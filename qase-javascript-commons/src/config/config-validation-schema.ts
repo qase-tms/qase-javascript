@@ -194,6 +194,14 @@ export const configValidationSchema = {
               type: 'number',
               nullable: true,
             },
+            filter: {
+              type: 'boolean',
+              nullable: true,
+            },
+            includeTestsWithoutId: {
+              type: 'boolean',
+              nullable: true,
+            },
           },
         },
 

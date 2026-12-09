@@ -79,6 +79,21 @@ export class CucumberTagAdapter {
   }
 }
 
+// Invalid IDs are reported when the scenario runs, not again while the plan scans the feature files.
+const silentLogger = { log: () => undefined, logError: () => undefined, logDebug: () => undefined };
+
+/** The Qase IDs a single Gherkin tag links to: `@QaseID=1,2`, `@QaseID(1,2)`, `@Q-1` or `@Q1`. */
+export function qaseIdsFromTag(name: string): number[] {
+  const shortId = SHORT_ID_REGEXP.exec(name);
+  if (shortId) return filterPositiveIds([Number(shortId[1])], silentLogger);
+  const ids = [...parseProjectMappingFromTags([name], silentLogger).legacyIds];
+  const parsed = parseTag(name);
+  if (parsed && ID_KEYS.includes(parsed.key.toLowerCase())) {
+    ids.push(...filterPositiveIds(parsed.value.split(',').map((s) => Number(s.trim())), silentLogger));
+  }
+  return ids;
+}
+
 // `@Title=`, `@Suite=` and `@Tags=` are this reporter's own spellings; the `@Qase*` ones
 // are left to gherkinTagsToQaseTags.
 function isControlTag(name: string): boolean {

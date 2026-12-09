@@ -12,6 +12,7 @@ Qase CucumberJS Reporter enables seamless integration between your CucumberJS te
 - Report test results with rich metadata (fields, attachments, steps)
 - Native Gherkin step reporting (Given/When/Then automatically mapped)
 - Multi-project reporting support
+- Run only the scenarios of a Qase test plan
 - Flexible configuration (file, environment variables, CucumberJS formatter)
 - Network Profiler for automatic HTTP request capture
 
@@ -240,6 +241,29 @@ npx cucumber-js --profile default
 
 > **Note:** The reporter formatter should be specified with `-f cucumberjs-qase-reporter` flag or in your cucumber.js configuration.
 
+### Running a Qase Test Plan
+
+To run only the scenarios linked to the cases of a Qase test plan, add the plan plugin to your Cucumber config (Cucumber 12.5+) and turn the filter on:
+
+```javascript
+// cucumber.mjs
+export default {
+  format: ['cucumberjs-qase-reporter'],
+  plugin: ['cucumberjs-qase-reporter/plan'],
+};
+```
+
+```sh
+QASE_TESTOPS_PLAN_ID=12 QASE_TESTOPS_PLAN_FILTER=true npx cucumber-js
+```
+
+| Option | Environment Variable | Description |
+|--------|---------------------|-------------|
+| `testops.plan.filter` | `QASE_TESTOPS_PLAN_FILTER` | Run only the scenarios of the plan in `testops.plan.id` |
+| `testops.plan.includeTestsWithoutId` | `QASE_TESTOPS_PLAN_INCLUDE_TESTS_WITHOUT_ID` | Also run scenarios without a Qase ID |
+
+See [Running a Qase Test Plan](docs/TEST_PLAN.md) for matching rules and limitations.
+
 ## Network Profiler
 
 The Network Profiler automatically captures outgoing HTTP requests made during test execution and reports them as REQUEST-type steps in Qase TestOps.
@@ -277,6 +301,7 @@ The Network Profiler automatically captures outgoing HTTP requests made during t
 | [Attachments](docs/ATTACHMENTS.md) | Adding screenshots, logs, and files to test results |
 | [Steps](docs/STEPS.md) | Understanding native Gherkin step mapping |
 | [Multi-Project Support](docs/MULTI_PROJECT.md) | Reporting to multiple Qase projects |
+| [Running a Qase Test Plan](docs/TEST_PLAN.md) | Running only the scenarios of a Qase test plan |
 | [Upgrade Guide](docs/UPGRADE.md) | Migration guide for breaking changes |
 
 ## Examples

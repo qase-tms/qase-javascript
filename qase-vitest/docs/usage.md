@@ -439,8 +439,14 @@ QASE_MODE=testops QASE_TESTOPS_PROJECT=DEMO npx vitest run
 ### With Test Plan
 
 ```sh
+# Link the created run to a test plan; every test still runs
 QASE_TESTOPS_PLAN_ID=123 npx vitest run
+
+# Run only the tests of the plan
+QASE_TESTOPS_PLAN_ID=123 QASE_TESTOPS_PLAN_FILTER=true npx vitest run
 ```
+
+With `QASE_TESTOPS_PLAN_FILTER=true`, tests whose names do not carry a Qase ID of the plan are skipped and not sent to Qase. See [Running a Qase Test Plan](TEST_PLAN.md) for how tests are matched and how this combines with `-t`.
 
 ### With Existing Test Run
 
@@ -876,4 +882,5 @@ test(addQaseId('E2E checkout flow', [1]), withQase(async ({ qase }) => {
 - [Attachments Guide](ATTACHMENTS.md)
 - [Steps Guide](STEPS.md)
 - [Multi-Project Support](MULTI_PROJECT.md)
+- [Running a Test Plan](TEST_PLAN.md)
 - [Upgrade Guide](UPGRADE.md)

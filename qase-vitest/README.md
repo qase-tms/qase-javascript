@@ -221,6 +221,11 @@ npx vitest run --reporter=vitest-qase-reporter
 npx vitest
 ```
 
+**Only the tests of a Qase test plan** (see [Running a Qase Test Plan](docs/TEST_PLAN.md)):
+```sh
+QASE_TESTOPS_PLAN_ID=12 QASE_TESTOPS_PLAN_FILTER=true npx vitest run
+```
+
 > **Note:** Vitest is ESM-first and uses a Jest-compatible test API, but the Qase helpers differ from the Jest reporter: use `addQaseId()` for IDs and `withQase()` for metadata.
 
 ## Network Profiler
@@ -283,6 +288,7 @@ reporters: [
 | [Attachments](docs/ATTACHMENTS.md) | Adding screenshots, logs, and files to test results |
 | [Steps](docs/STEPS.md) | Defining test steps for detailed reporting |
 | [Multi-Project Support](docs/MULTI_PROJECT.md) | Reporting to multiple Qase projects |
+| [Running a Test Plan](docs/TEST_PLAN.md) | Running only the tests of a Qase test plan |
 | [Upgrade Guide](docs/UPGRADE.md) | Migration guide for breaking changes |
 
 ## Examples

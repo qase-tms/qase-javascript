@@ -79,6 +79,8 @@ The reporter is configured via (in order of priority):
 | `testops.project` | `QASE_TESTOPS_PROJECT` | Your Qase project code |
 | `testops.api.token` | `QASE_TESTOPS_API_TOKEN` | Your Qase API token |
 | `testops.api.host` | `QASE_TESTOPS_API_HOST` | `qase.io` (US cluster, the default) or `eu.qase.io` (EU cluster). Required if your workspace is on the EU cluster |
+| `testops.plan.filter` | `QASE_TESTOPS_PLAN_FILTER` | Run only the tests of the test plan in `testops.plan.id`. See [Running a Qase Test Plan](docs/TEST_PLAN.md) |
+| `testops.plan.includeTestsWithoutId` | `QASE_TESTOPS_PLAN_INCLUDE_TESTS_WITHOUT_ID` | With `testops.plan.filter`, also run the tests that have no Qase ID |
 
 ### Example `qase.config.json`
 
@@ -391,6 +393,7 @@ The Network Profiler automatically captures outgoing HTTP requests made during t
 | [Attachments](docs/ATTACHMENTS.md) | Adding screenshots, logs, and files to test results |
 | [Steps](docs/STEPS.md) | Defining test steps for detailed reporting |
 | [Multi-Project Support](docs/MULTI_PROJECT.md) | Reporting to multiple Qase projects |
+| [Test Plan](docs/TEST_PLAN.md) | Running only the tests of a Qase test plan |
 | [Upgrade Guide](docs/UPGRADE.md) | Migration guide for breaking changes |
 | [Configuration Reference](../qase-javascript-commons/README.md) | Full configuration options |
 

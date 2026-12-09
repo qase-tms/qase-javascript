@@ -1,3 +1,10 @@
+# newman-reporter-qase@2.7.0
+
+## Added
+
+- Run only the requests of a Qase test plan: `npx qase-newman-plan collection.json planned.json` (or `filterCollection` from `newman-reporter-qase/plan`) writes a collection with only the requests whose Qase IDs are in the plan, for `newman run`. See `docs/TEST_PLAN.md`.
+- Requires `qase-javascript-commons` 2.13.0.
+
 # newman-reporter-qase@2.6.2
 
 ## Changed

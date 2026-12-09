@@ -463,6 +463,24 @@ QASE_TESTOPS_API_HOST=qase.io \
 npx testcafe chrome tests/
 ```
 
+### Running a Qase Test Plan
+
+To run only the tests of a Qase test plan, add the plan filter to `.testcaferc.js` and turn it on:
+
+```javascript
+// .testcaferc.js
+module.exports = {
+  reporter: ['spec', 'qase'],
+  filter: require('testcafe-reporter-qase/plan').filter,
+};
+```
+
+```bash
+QASE_TESTOPS_PLAN_ID=12 QASE_TESTOPS_PLAN_FILTER=true npx testcafe
+```
+
+See [Running a Qase Test Plan](TEST_PLAN.md) for matching rules, the programmatic API and limitations.
+
 ### With TestCafe Configuration
 
 Create `.testcaferc.json`:

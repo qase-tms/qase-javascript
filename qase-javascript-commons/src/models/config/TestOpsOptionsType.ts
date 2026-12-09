@@ -65,6 +65,10 @@ export interface TestOpsRunType {
 
 export interface TestOpsPlanType {
   id?: number | undefined;
+  /** Run only the tests whose Qase IDs are in the plan. Defaults to false. */
+  filter?: boolean | undefined;
+  /** With `filter` on, also run the tests that have no Qase ID. Defaults to false. */
+  includeTestsWithoutId?: boolean | undefined;
 }
 
 export interface TestOpsBatchType {

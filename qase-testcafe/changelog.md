@@ -1,3 +1,10 @@
+# testcafe-reporter-qase@2.11.0
+
+## Added
+
+- Run only the tests of a Qase test plan: `filter: require('testcafe-reporter-qase/plan').filter` in `.testcaferc.js` (or `runner.filter(...)`), with `testops.plan.filter` (`QASE_TESTOPS_PLAN_FILTER=true`) and `testops.plan.id`, runs only the tests whose `QaseID` meta is in the plan. See `docs/TEST_PLAN.md`.
+- Requires `qase-javascript-commons` 2.13.0.
+
 # testcafe-reporter-qase@2.10.1
 
 ## Changed

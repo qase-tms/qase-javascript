@@ -1,3 +1,10 @@
+# cypress-qase-reporter@3.13.0
+
+## Added
+
+- Run only the tests of a Qase test plan: with `testops.plan.filter` (`QASE_TESTOPS_PLAN_FILTER=true`) and `testops.plan.id`, tests whose Qase IDs are not in the plan are removed before the spec runs, and nothing is sent for them. `setupNodeEvents` must return the plugin's result. See `docs/TEST_PLAN.md`.
+- Requires `qase-javascript-commons` 2.13.0.
+
 # cypress-qase-reporter@3.12.1
 
 ## Changed

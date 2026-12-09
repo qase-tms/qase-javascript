@@ -1,5 +1,13 @@
 /// <reference types="cypress" />
 
+import {
+  isBrowserTestPlan,
+  pruneAfterDeclaration,
+  pruneSuite,
+  TEST_PLAN_CONFIG_KEY,
+  titleMatcher,
+} from './plan-support';
+
 // Matched against the parsed host, not the raw URL: a substring check also skips
 // `https://evil.test/?u=qase.io` and `https://qase.io.evil.test`.
 function hostMatchesDomain(rawUrl: string, domain: string): boolean {
@@ -20,6 +28,28 @@ interface ProfilerConfig {
   enabled: boolean;
   skipDomains: string[];
   captureLogs?: boolean;
+  planFilter?: boolean;
+}
+
+// Typed by hand: these members differ between the Cypress versions the reporter supports.
+interface CypressGlobals {
+  expose?: (name: string) => unknown;
+  env?: (name: string) => unknown;
+  mocha: { getRootSuite(): Parameters<typeof pruneSuite>[0] };
+}
+const cypressGlobals = Cypress as unknown as CypressGlobals;
+
+// Cypress 16 hands values to the spec through `expose`; older versions through `env`.
+const readConfigValue = (key: string): unknown => (typeof cypressGlobals.expose === 'function'
+  ? cypressGlobals.expose(key)
+  : cypressGlobals.env?.(key));
+
+const testPlan = readConfigValue(TEST_PLAN_CONFIG_KEY);
+if (isBrowserTestPlan(testPlan)) {
+  const matches = titleMatcher(testPlan);
+  pruneAfterDeclaration(globalThis as unknown as Record<string, unknown>, () => {
+    pruneSuite(cypressGlobals.mocha.getRootSuite(), matches);
+  });
 }
 
 // What the test logs in the browser: `cy.log`, and `console` of the spec and of the app.
@@ -87,6 +117,13 @@ beforeEach(() => {
   // unless `setupNodeEvents` returns it, and the documented setup does not.
   cy.task<ProfilerConfig | null>('qaseProfilerConfig', null, { log: false }).then((config) => {
     capturingLogs = config?.captureLogs === true;
+    if (config?.planFilter && !isBrowserTestPlan(testPlan)) {
+      throw new Error(
+        'Qase: testops.plan.filter is on, but the test plan did not reach the browser. '
+        + "Return the plugin's result from setupNodeEvents: "
+        + "`return require('cypress-qase-reporter/plugin')(on, config);`",
+      );
+    }
     if (!config?.enabled) {
       return;
     }

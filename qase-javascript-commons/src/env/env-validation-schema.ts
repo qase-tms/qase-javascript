@@ -133,6 +133,14 @@ export const envValidationSchema: JSONSchemaType<EnvType> = {
       type: 'number',
       nullable: true,
     },
+    [EnvPlanEnum.filter]: {
+      type: 'boolean',
+      nullable: true,
+    },
+    [EnvPlanEnum.includeTestsWithoutId]: {
+      type: 'boolean',
+      nullable: true,
+    },
 
     [EnvBatchEnum.size]: {
       type: 'number',

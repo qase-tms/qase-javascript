@@ -14,3 +14,4 @@ export * from './utils/tags';
 export * from './utils/flaky';
 export * from './utils/test-status-utils';
 export * from './steps/step';
+export * from './plan/test-plan-filter';

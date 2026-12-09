@@ -21,6 +21,7 @@ This guide provides comprehensive instructions for integrating Qase with Webdriv
 - [Working with Parameters](#working-with-parameters)
 - [Cucumber Integration](#cucumber-integration)
 - [Running Tests](#running-tests)
+- [Running a Qase Test Plan](#running-a-qase-test-plan)
 - [Integration Patterns](#integration-patterns)
 - [Common Use Cases](#common-use-cases)
 - [Troubleshooting](#troubleshooting)
@@ -655,6 +656,18 @@ QASE_TESTOPS_API_TOKEN=your_token \
 QASE_TESTOPS_API_HOST=qase.io \
 npx wdio run wdio.conf.js
 ```
+
+---
+
+## Running a Qase Test Plan
+
+Run only the tests linked to the cases of a Qase test plan. Register `QaseWdioService` in `services` and turn the filter on:
+
+```bash
+QASE_TESTOPS_PLAN_ID=12 QASE_TESTOPS_PLAN_FILTER=true npx wdio run wdio.conf.js
+```
+
+Mocha and Jasmine tests are matched by the Qase ID in their title (`qase(1, 'name')`), Cucumber scenarios by their ID tags (`@QaseID=1`). See the [Test Plan Guide](TEST_PLAN.md) for matching rules, tests without an ID, and how the filter combines with `grep` and `tags`.
 
 ---
 

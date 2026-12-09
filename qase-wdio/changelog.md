@@ -1,3 +1,10 @@
+# wdio-qase-reporter@1.13.0
+
+## Added
+
+- Run only the tests of a Qase test plan: with the Qase service, `testops.plan.filter` (`QASE_TESTOPS_PLAN_FILTER=true`) and `testops.plan.id`, the plan is loaded once and each worker runs only the planned tests (Mocha and Jasmine by name, Cucumber by Qase ID tags), and nothing is sent for the others. See `docs/TEST_PLAN.md`.
+- Requires `qase-javascript-commons` 2.13.0.
+
 # wdio-qase-reporter@1.12.0
 
 ## Added

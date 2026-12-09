@@ -1,3 +1,10 @@
+# jest-qase-reporter@2.11.0
+
+## Added
+
+- Run only the tests of a Qase test plan: with `testops.plan.filter` (`QASE_TESTOPS_PLAN_FILTER=true`) and `testops.plan.id`, tests whose Qase IDs are not in the plan are removed before they run, and nothing is sent for them. No change to the Jest config is needed. See `docs/TEST_PLAN.md`.
+- Requires `qase-javascript-commons` 2.13.0.
+
 # jest-qase-reporter@2.10.1
 
 ## Changed

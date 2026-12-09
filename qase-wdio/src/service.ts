@@ -1,10 +1,25 @@
-import { ConfigLoader, composeOptions } from 'qase-javascript-commons';
+import { ConfigLoader, composeOptions, loadTestPlanFilter, TestPlanFilter } from 'qase-javascript-commons';
 import { NetworkProfiler } from 'qase-javascript-commons/profilers';
 import { events } from './events';
 import { forwardCucumberAttachments } from './cucumber-attach';
+import { applyTestPlan, PlanFrameworkConfig } from './plan';
+
+// WebdriverIO stops the run only for a service error with this name; others are logged and
+// the run continues, which would run every test instead of the plan's.
+function severe(error: unknown): Error {
+  const message = error instanceof Error ? error.message : String(error);
+  const result = new Error(message);
+  result.name = 'SevereServiceError';
+  return result;
+}
 
 /**
- * QaseWdioService — WDIO service for network request profiling and Cucumber attachments.
+ * QaseWdioService — WDIO service for network request profiling, Cucumber attachments and
+ * running only the tests of a Qase test plan.
+ *
+ * The plan is loaded once in the launcher (`onPrepare`) and reaches the workers through the
+ * environment; each worker narrows its framework options in `beforeSession`, because config
+ * changes made in the launcher do not reach the workers.
  *
  * Runs in the SAME process as tests (worker). Uses before/after hooks for profiler
  * lifecycle and beforeTest/afterTest (beforeScenario/afterScenario in Cucumber) for
@@ -34,6 +49,32 @@ export class QaseWdioService {
         skipDomains: options.networkProfiler?.skip_domains,
         trackOnFail: options.networkProfiler?.track_on_fail,
       });
+    }
+  }
+
+  async onPrepare(): Promise<void> {
+    try {
+      await loadTestPlanFilter();
+    } catch (error) {
+      throw severe(error);
+    }
+  }
+
+  async beforeSession(config: PlanFrameworkConfig, _capabilities: unknown, specs: string[] = []): Promise<void> {
+    let filter: TestPlanFilter | undefined;
+    try {
+      filter = await loadTestPlanFilter();
+    } catch (error) {
+      // A worker cannot stop the run; running none of its tests is the closest to failing it.
+      console.error(`qase: ${error instanceof Error ? error.message : String(error)}`);
+      filter = new TestPlanFilter(0, []);
+    }
+    if (!filter) return;
+    if (!applyTestPlan(config, specs, filter)) {
+      console.warn(
+        `qase: the Qase test plan filter does not support the "${String(config.framework)}" framework `
+        + 'and is not applied; results outside the plan are not sent.',
+      );
     }
   }
 

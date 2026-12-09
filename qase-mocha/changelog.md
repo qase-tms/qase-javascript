@@ -1,3 +1,10 @@
+# mocha-qase-reporter@1.10.0
+
+## Added
+
+- Run only the tests of a Qase test plan: with `--require mocha-qase-reporter/plan`, `testops.plan.filter` (`QASE_TESTOPS_PLAN_FILTER=true`) and `testops.plan.id`, tests whose Qase IDs are not in the plan are removed before the run, also with `--parallel`, and nothing is sent for them. See `docs/TEST_PLAN.md`.
+- Requires `qase-javascript-commons` 2.13.0.
+
 # mocha-qase-reporter@1.9.1
 
 ## Changed

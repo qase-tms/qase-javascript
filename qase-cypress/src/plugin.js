@@ -1,15 +1,17 @@
 const { afterRunHook, afterSpecHook, beforeRunHook, resolveUserOptions } = require('./hooks');
 const { ConfigLoader, composeOptions } = require('qase-javascript-commons');
 const { configSchema } = require('./configSchema');
+const { applyTestPlan, isTestPlanRequested } = require('./plan');
 
 module.exports = function (on, config) {
-  // Also carries `captureLogs`, read by the support file through the same task.
-  const profiler = { enabled: false, skipDomains: [], captureLogs: false };
+  // Also carries `captureLogs` and `planFilter`, read by the support file through the same task.
+  const profiler = { enabled: false, skipDomains: [], captureLogs: false, planFilter: false };
+  let composed = null;
   try {
     const configLoader = new ConfigLoader(configSchema);
     const qaseConfig = configLoader.load();
     const reporterOptions = resolveUserOptions(config.reporterOptions);
-    const composed = composeOptions(reporterOptions, qaseConfig);
+    composed = composeOptions(reporterOptions, qaseConfig);
     profiler.captureLogs = composed.captureLogs === true || process.env.QASE_CAPTURE_LOGS === 'true';
     if (composed.profilers?.includes('network')) {
       profiler.enabled = true;
@@ -18,6 +20,7 @@ module.exports = function (on, config) {
   } catch (e) {
     // Silent — profiler config errors must not break test runs
   }
+  profiler.planFilter = isTestPlanRequested(composed);
 
   // Read by `cypress-qase-reporter/support` before each test.
   on('task', {
@@ -47,5 +50,10 @@ module.exports = function (on, config) {
     await afterRunHook(config);
   });
 
+  // The plan reaches the browser only through the config that setupNodeEvents returns, so the
+  // plugin returns a promise of it, and setupNodeEvents has to return that.
+  if (profiler.planFilter) {
+    return applyTestPlan(config, composed ?? undefined);
+  }
   return config;
 };

@@ -6,8 +6,10 @@ import {
   composeOptions,
   ConfigLoader,
   ConfigType,
+  loadTestPlanFilter,
   QaseReporter,
   ReporterInterface,
+  TestPlanFilter,
   TestStatusEnum,
 } from 'qase-javascript-commons';
 import { NetworkProfiler } from 'qase-javascript-commons/profilers';
@@ -15,9 +17,11 @@ import { MetadataReader } from './metadataChannel';
 import { MetadataApplier } from './modules/metadataApplier';
 import { ProfilerTracker } from './modules/profilerTracker';
 import { ResultBuilder } from './modules/resultBuilder';
+import { PLAN_GLOBAL, PlanGlobal } from './modules/testPlan';
 
 // Resolved next to this file, so it is the built `console.js` in the package.
 const CONSOLE_SETUP = require.resolve('./console');
+const PLAN_SETUP = require.resolve('./planSetup');
 
 export type JestQaseOptionsType = ConfigType;
 
@@ -54,6 +58,9 @@ export class JestQaseReporter implements Reporter {
   private reportedTests = new Set<string>();
   private readonly captureLogs: boolean;
   private consoleSetupMissing = false;
+  private readonly options: ConfigType;
+  private testPlan: TestPlanFilter | undefined;
+  private testPlanMissing = false;
 
   public constructor(
     _: Config.GlobalConfig,
@@ -63,6 +70,7 @@ export class JestQaseReporter implements Reporter {
   ) {
     const config = configLoader.load();
     const composedOptions = composeOptions(options, config);
+    this.options = composedOptions;
 
     this.reporter = QaseReporter.getInstance({
       ...composedOptions,
@@ -82,7 +90,10 @@ export class JestQaseReporter implements Reporter {
     this.captureLogs = this.reporter.isCaptureLogs();
   }
 
-  public onRunStart() {
+  // Jest awaits this before it starts the workers, so the plan is known to every test file.
+  // A plan that cannot be loaded rejects here and fails the run.
+  public async onRunStart() {
+    this.testPlan = await loadTestPlanFilter(this.options);
     this.reporter.startTestRun();
     this.profilerTracker.enable();
   }
@@ -90,6 +101,7 @@ export class JestQaseReporter implements Reporter {
   public onTestFileStart(test: Test) {
     const { config } = test.context;
     this.projectKeys.set(config.id, this.metadataReader.tagProject(config));
+    if (this.testPlan) this.addTestPlan(config, this.testPlan);
     if (this.captureLogs) this.addConsoleCapture(config);
 
     const running = this.projectsRunningFile.get(test.path) ?? new Set<string>();
@@ -115,6 +127,30 @@ export class JestQaseReporter implements Reporter {
       this.consoleSetupMissing = true;
       console.warn(
         "qase: captureLogs could not set up console capture; add 'jest-qase-reporter/console' to setupFilesAfterEnv.",
+      );
+    }
+  }
+
+  /**
+   * The tests outside the plan are removed in the worker by a setup file, which reads the plan
+   * from `globals`. It goes first, so the other setup files' hooks do not run for a file
+   * without planned tests.
+   */
+  private addTestPlan(
+    config: { globals: Record<string, unknown>; setupFilesAfterEnv: readonly string[] },
+    testPlan: TestPlanFilter,
+  ) {
+    if (config.setupFilesAfterEnv.includes(PLAN_SETUP)) return;
+    const pattern = testPlan.titlePattern();
+    const plan: PlanGlobal = { pattern: pattern.source, flags: pattern.flags };
+    try {
+      config.globals[PLAN_GLOBAL] = plan;
+      (config.setupFilesAfterEnv as string[]).unshift(PLAN_SETUP);
+    } catch {
+      if (this.testPlanMissing) return;
+      this.testPlanMissing = true;
+      console.warn(
+        'qase: the Qase test plan could not be applied, so all tests run; results of tests outside the plan are not sent.',
       );
     }
   }

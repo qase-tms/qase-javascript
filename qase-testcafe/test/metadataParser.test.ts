@@ -76,3 +76,11 @@ describe('MetadataParser', () => {
     expect(md[metadataEnum.projects]).toEqual({});
   });
 });
+
+describe('MetadataParser.parseIds', () => {
+  it('prefers QaseID over the legacy CID', () => {
+    expect(MetadataParser.parseIds({ QaseID: '1,2', CID: '3' })).toEqual([1, 2]);
+    expect(MetadataParser.parseIds({ CID: '3' })).toEqual([3]);
+    expect(MetadataParser.parseIds({})).toEqual([]);
+  });
+});

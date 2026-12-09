@@ -272,6 +272,17 @@ newman.run({
 });
 ```
 
+### Running a Qase Test Plan
+
+To run only the requests of a Qase test plan, filter the collection before the run:
+
+```bash
+export QASE_TESTOPS_PLAN_ID=12 QASE_TESTOPS_PLAN_FILTER=true
+npx qase-newman-plan collection.json planned.json && npx newman run planned.json -r cli,qase
+```
+
+In code, use `filterCollection` from `newman-reporter-qase/plan`. See [Running a Qase Test Plan](TEST_PLAN.md) for matching rules, setup requests without an ID, and limitations.
+
 ### CI/CD Integration
 
 ```bash

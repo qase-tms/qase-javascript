@@ -9,15 +9,22 @@ export class MetadataExtractor {
   static qaseProjectRegExp = /\/\/\s*[qQ]ase\s+([A-Za-z0-9_]+):\s*([\d,\s]+)/g;
 
   static getCaseIds(eventList: EventList): number[] {
-    const ids: number[] = [];
+    const lines: string[] = [];
     eventList.each((event) => {
       if (event.listen === 'test' && event.script.exec) {
-        event.script.exec.forEach((line: string) => {
-          const [, match] = line.match(MetadataExtractor.qaseIdRegExp) ?? [];
-          if (match) {
-            ids.push(...match.split(/[\s,]+/).filter(Boolean).map((id) => Number(id)));
-          }
-        });
+        lines.push(...event.script.exec);
+      }
+    });
+    return MetadataExtractor.getCaseIdsFromLines(lines);
+  }
+
+  /** The Qase IDs in the lines of a request's test script. */
+  static getCaseIdsFromLines(lines: string[]): number[] {
+    const ids: number[] = [];
+    lines.forEach((line) => {
+      const [, match] = line.match(MetadataExtractor.qaseIdRegExp) ?? [];
+      if (match) {
+        ids.push(...match.split(/[\s,]+/).filter(Boolean).map((id) => Number(id)));
       }
     });
     return filterPositiveIds(ids);

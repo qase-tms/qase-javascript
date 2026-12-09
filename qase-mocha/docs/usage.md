@@ -18,6 +18,7 @@ This guide provides comprehensive instructions for integrating Qase with Mocha.
 - [Working with Steps](#working-with-steps)
 - [Working with Parameters](#working-with-parameters)
 - [Multi-Project Support](#multi-project-support)
+- [Running a Qase Test Plan](#running-a-qase-test-plan)
 - [Using Extra Reporters](#using-extra-reporters)
 - [Running Tests](#running-tests)
 - [Integration Patterns](#integration-patterns)
@@ -407,6 +408,18 @@ describe('Cross-environment tests', function() {
 Send test results to multiple Qase projects simultaneously with different test case IDs for each project.
 
 For detailed configuration, examples, and troubleshooting, see the [Multi-Project Support Guide](MULTI_PROJECT.md).
+
+---
+
+## Running a Qase Test Plan
+
+Run only the tests linked to the cases of a Qase test plan. Load the filter with `--require mocha-qase-reporter/plan` (or `require: ['mocha-qase-reporter/plan']` in `.mocharc.js`) and turn it on:
+
+```bash
+QASE_TESTOPS_PLAN_ID=12 QASE_TESTOPS_PLAN_FILTER=true npx mocha --require mocha-qase-reporter/plan
+```
+
+Tests are matched by the Qase ID in their title (`qase(1, 'name')`). See the [Test Plan Guide](TEST_PLAN.md) for matching rules, tests without an ID, and how the filter combines with `--grep`, `.only` and `--parallel`.
 
 ---
 

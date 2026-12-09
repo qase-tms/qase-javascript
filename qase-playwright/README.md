@@ -305,6 +305,14 @@ npx playwright test --project=chromium
 QASE_TESTOPS_RUN_TITLE="Nightly Regression" npx playwright test
 ```
 
+To run only the tests of a Qase test plan (Playwright 1.62+):
+
+```bash
+QASE_TESTOPS_PLAN_ID=12 QASE_TESTOPS_PLAN_FILTER=true npx playwright test
+```
+
+See [Running a Qase Test Plan](docs/TEST_PLAN.md).
+
 ## Network Profiler
 
 The Network Profiler automatically captures outgoing HTTP requests made during test execution and reports them as REQUEST-type steps in Qase TestOps.
@@ -355,6 +363,7 @@ The fixture automatically wraps each test to capture HTTP requests. No other cod
 | [Attachments](docs/ATTACHMENTS.md) | Adding screenshots, logs, and files to test results |
 | [Steps](docs/STEPS.md) | Defining test steps for detailed reporting |
 | [Multi-Project Support](docs/MULTI_PROJECT.md) | Reporting to multiple Qase projects |
+| [Running a Test Plan](docs/TEST_PLAN.md) | Running only the tests of a Qase test plan |
 | [Upgrade Guide](docs/UPGRADE.md) | Migration guide for breaking changes |
 
 ## Examples
