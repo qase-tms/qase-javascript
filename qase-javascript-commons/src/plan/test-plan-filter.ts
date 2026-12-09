@@ -17,7 +17,7 @@ import { QaseError } from '../utils/qase-error';
  */
 export const TEST_PLAN_ENV = 'QASE_TESTOPS_PLAN_CASE_IDS';
 
-const TITLE_IDS_REGEXP = /\(Qase ID:?\s*([\d,\s]+)\)/i;
+const TITLE_IDS_REGEXP = /\(Qase ID:?\s*(\d[\d,\s]*)\)/i;
 
 /** The Qase IDs of a "(Qase ID: 1,2)" marker in a test title. */
 export function extractQaseIdsFromTitle(title: string): number[] {

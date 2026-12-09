@@ -35,6 +35,14 @@ describe('extractQaseIdsFromTitle', () => {
     expect(extractQaseIdsFromTitle('no colon (Qase ID 4)')).toEqual([4]);
     expect(extractQaseIdsFromTitle('no marker')).toEqual([]);
   });
+
+  it('stays fast on long runs of whitespace', () => {
+    const title = `(qase id${'\t'.repeat(100_000)}`;
+    const started = Date.now();
+    expect(extractQaseIdsFromTitle(title)).toEqual([]);
+    expect(new TestPlanFilter(1, [1]).titlePattern().test(title)).toBe(false);
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
 });
 
 describe('TestPlanFilter', () => {
