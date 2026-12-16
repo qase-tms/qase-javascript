@@ -10,6 +10,11 @@ permissions:
   id-token: write
   contents: write
 
+# Every Cypress example workspace unzips the binary into the same ~/.cache/Cypress
+# during `npm ci`; the parallel postinstalls race and fail the job at random.
+env:
+  CYPRESS_INSTALL_BINARY: '0'
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -134,6 +139,12 @@ jobs:
           --report-dir ${{ github.workspace }}/build/playwright-report \
           --expected ${{ github.workspace }}/expected/playwright-examples.yaml \
           --schema-dir /tmp/specs/report/schemas
+
+    - name: Install Cypress binary
+      run: npx cypress install
+      working-directory: examples/single/cypress
+      env:
+        CYPRESS_INSTALL_BINARY: ''
 
     - name: Validate Cypress reporter
       run: |
