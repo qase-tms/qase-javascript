@@ -83,6 +83,12 @@ export interface TestCaseCreate {
     'is_flaky'?: number;
     /**
      * 
+     * @type {boolean}
+     * @memberof TestCaseCreate
+     */
+    'is_muted'?: boolean;
+    /**
+     * 
      * @type {number}
      * @memberof TestCaseCreate
      */

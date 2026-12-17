@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **type** | **number** |  | [optional] [default to undefined]
 **layer** | **number** |  | [optional] [default to undefined]
 **is_flaky** | **number** |  | [optional] [default to undefined]
+**is_muted** | **boolean** |  | [optional] [default to undefined]
 **suite_id** | **number** |  | [optional] [default to undefined]
 **milestone_id** | **number** |  | [optional] [default to undefined]
 **automation** | **number** | Deprecated, use &#x60;isManual&#x60; and &#x60;isToBeAutomated&#x60; instead. Encodes the test case automation state as a single integer: &#x60;0&#x60; &#x3D; manual, &#x60;1&#x60; &#x3D; manual planned to be automated, &#x60;2&#x60; &#x3D; automated. If both &#x60;automation&#x60; and &#x60;isManual&#x60;/&#x60;isToBeAutomated&#x60; are provided, &#x60;isManual&#x60; and &#x60;isToBeAutomated&#x60; take precedence. | [optional] [default to undefined]
@@ -48,6 +49,7 @@ const instance: TestCasebulkCasesInner = {
     type,
     layer,
     is_flaky,
+    is_muted,
     suite_id,
     milestone_id,
     automation,

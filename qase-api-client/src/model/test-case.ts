@@ -94,6 +94,12 @@ export interface TestCase {
     'is_flaky'?: number;
     /**
      * 
+     * @type {boolean}
+     * @memberof TestCase
+     */
+    'is_muted'?: boolean;
+    /**
+     * 
      * @type {number}
      * @memberof TestCase
      */

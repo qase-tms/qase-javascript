@@ -83,6 +83,12 @@ export interface TestCaseUpdate {
     'is_flaky'?: number;
     /**
      * 
+     * @type {boolean}
+     * @memberof TestCaseUpdate
+     */
+    'is_muted'?: boolean;
+    /**
+     * 
      * @type {number}
      * @memberof TestCaseUpdate
      */
