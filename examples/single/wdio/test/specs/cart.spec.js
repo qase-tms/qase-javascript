@@ -104,8 +104,7 @@ describe('Cart Management', () => {
 
     await qase.step('Navigate to cart and verify all items', async () => {
       await InventoryPage.goToCart();
-      const items = await CartPage.items;
-      expect(items).toHaveLength(3);
+      await expect(CartPage.items).toBeElementsArrayOfSize(3);
     });
 
     qase.comment('Multiple products can be added and are tracked correctly');
