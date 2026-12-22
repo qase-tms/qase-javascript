@@ -1,0 +1,33 @@
+qase-api-client/docs/TestCase.md
+  s_1029e32513ae75::t_f22ecbbaf6babd 19,60
+qase-api-client/docs/TestCaseCreate.md
+  s_1029e32513ae75::t_68613ea79ae269 18,51
+qase-api-client/docs/TestCaseUpdate.md
+  s_1029e32513ae75::t_30c4b6d1935131 18,49
+qase-api-client/docs/TestCasebulkCasesInner.md
+  s_1029e32513ae75::t_79fd3e35b7c5eb 18,52
+qase-api-client/package.json
+  s_1029e32513ae75::t_9b8a6b54afd9cb 3
+qase-api-client/src/model/test-case-create.ts
+  s_1029e32513ae75::t_e92daec4b64aa2 84-89
+qase-api-client/src/model/test-case-update.ts
+  s_1029e32513ae75::t_0810508b3a7f88 84-89
+qase-api-client/src/model/test-case.ts
+  s_1029e32513ae75::t_d465cafcb50d74 95-100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "79d251264aaaf5accbad6ac7219487789e7e7918",
+  "prompts": {},
+  "sessions": {
+    "s_1029e32513ae75": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a400ef28-b0c8-4e9d-9e08-1196781f5911",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "prostoandrei <avaganov@qase.io>"
+    }
+  }
+}
