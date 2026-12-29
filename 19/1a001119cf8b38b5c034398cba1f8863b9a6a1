@@ -1,0 +1,57 @@
+qase-api-client/docs/ReviewComment.md
+  s_284cb01ff68d9a::t_3f05ffe0adb849 1-30
+qase-api-client/docs/ReviewCommentCreate.md
+  s_284cb01ff68d9a::t_986710522776ca 1-22
+qase-api-client/docs/ReviewCommentListResponse.md
+  s_284cb01ff68d9a::t_3e9e1b3330dab5 1-22
+qase-api-client/docs/ReviewCommentListResponseAllOf.md
+  s_284cb01ff68d9a::t_e7cc2d1ee9603d 1-20
+qase-api-client/docs/ReviewCommentListResponseAllOfResult.md
+  s_284cb01ff68d9a::t_5b995c5dcf8264 1-26
+qase-api-client/docs/ReviewCommentResponse.md
+  s_284cb01ff68d9a::t_ef6702cd8c5c3f 1-22
+qase-api-client/docs/ReviewCommentResponseAllOf.md
+  s_284cb01ff68d9a::t_abfc2f7b8804d7 1-20
+qase-api-client/docs/ReviewCommentUpdate.md
+  s_284cb01ff68d9a::t_2fd3f420c15245 1-23
+qase-api-client/docs/ReviewsApi.md
+  s_284cb01ff68d9a::t_375f6610249504 9,11,13,16,142-206,268-330,391-456,603-670
+qase-api-client/package.json
+  s_284cb01ff68d9a::t_1119dd6cc2c4d1 3
+qase-api-client/src/api/reviews-api.ts
+  s_284cb01ff68d9a::t_d5f8bedc587547 23-24,31-38,138-184,217-261,303-353,482-532,572-584,597-609,622-635,668-681,714-725,737-748,760-772,803-815,852-865,879-892,906-920,954-968
+qase-api-client/src/model/index.ts
+  s_284cb01ff68d9a::t_472659d073b6b4 131-138
+qase-api-client/src/model/review-comment-create.ts
+  s_284cb01ff68d9a::t_bdc1c38d784191 1-35
+qase-api-client/src/model/review-comment-list-response-all-of-result.ts
+  s_284cb01ff68d9a::t_016520daedeb73 1-48
+qase-api-client/src/model/review-comment-list-response-all-of.ts
+  s_284cb01ff68d9a::t_3b667b33419c43 1-30
+qase-api-client/src/model/review-comment-list-response.ts
+  s_284cb01ff68d9a::t_1afd1a55128d8f 1-25
+qase-api-client/src/model/review-comment-response-all-of.ts
+  s_284cb01ff68d9a::t_2aa14d12314e12 1-30
+qase-api-client/src/model/review-comment-response.ts
+  s_284cb01ff68d9a::t_93d3901bde8c9e 1-25
+qase-api-client/src/model/review-comment-update.ts
+  s_284cb01ff68d9a::t_0e34ae5c60e609 1-35
+qase-api-client/src/model/review-comment.ts
+  s_284cb01ff68d9a::t_32fb1fbf6217c7 1-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "191a001119cf8b38b5c034398cba1f8863b9a6a1",
+  "prompts": {},
+  "sessions": {
+    "s_284cb01ff68d9a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d11c8233-e1c7-487d-8dff-b0cf94797693",
+        "model": "unknown"
+      },
+      "human_author": "prostoandrei <avaganov@qase.io>"
+    }
+  }
+}
