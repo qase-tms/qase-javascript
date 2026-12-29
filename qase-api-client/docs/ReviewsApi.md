@@ -6,10 +6,14 @@ All URIs are relative to *https://api.qase.io/v1*
 |------------- | ------------- | -------------|
 |[**bulkCreateReviews**](#bulkcreatereviews) | **POST** /review/{code}/bulk | Create reviews in bulk|
 |[**createReview**](#createreview) | **POST** /review/{code} | Create a new review|
+|[**createReviewComment**](#createreviewcomment) | **POST** /review/{code}/{id}/comment | Create a new review comment|
 |[**deleteReview**](#deletereview) | **DELETE** /review/{code}/{id} | Delete review|
+|[**deleteReviewComment**](#deletereviewcomment) | **DELETE** /review/{code}/{id}/comment/{hash} | Delete review comment|
 |[**getReview**](#getreview) | **GET** /review/{code}/{id} | Get a specific review|
+|[**getReviewComments**](#getreviewcomments) | **GET** /review/{code}/{id}/comment | Get all review comments|
 |[**getReviews**](#getreviews) | **GET** /review/{code} | Get all reviews|
 |[**updateReview**](#updatereview) | **PATCH** /review/{code}/{id} | Update review|
+|[**updateReviewComment**](#updatereviewcomment) | **PATCH** /review/{code}/{id}/comment/{hash} | Update review comment|
 
 # **bulkCreateReviews**
 > ReviewBulkResponse bulkCreateReviews(reviewBulk)
@@ -135,6 +139,71 @@ const { status, data } = await apiInstance.createReview(
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **createReviewComment**
+> ReviewCommentResponse createReviewComment(reviewCommentCreate)
+
+This method allows to add a comment to a review.  Returns an error if test case review is disabled in the project settings, if the review is not open, or if an attachment hash does not exist or belongs to another project. 
+
+### Example
+
+```typescript
+import {
+    ReviewsApi,
+    Configuration,
+    ReviewCommentCreate
+} from 'qase-api-client';
+
+const configuration = new Configuration();
+const apiInstance = new ReviewsApi(configuration);
+
+let code: string; //Code of project, where to search entities. (default to undefined)
+let id: number; //Identifier. (default to undefined)
+let reviewCommentCreate: ReviewCommentCreate; //
+
+const { status, data } = await apiInstance.createReviewComment(
+    code,
+    id,
+    reviewCommentCreate
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **reviewCommentCreate** | **ReviewCommentCreate**|  | |
+| **code** | [**string**] | Code of project, where to search entities. | defaults to undefined|
+| **id** | [**number**] | Identifier. | defaults to undefined|
+
+
+### Return type
+
+**ReviewCommentResponse**
+
+### Authorization
+
+[TokenAuth](../README.md#TokenAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | A review comment. |  -  |
+|**400** | Bad Request. |  -  |
+|**401** | Unauthorized. |  -  |
+|**402** | Payment Required. |  -  |
+|**403** | Forbidden. |  -  |
+|**404** | Not Found. |  -  |
+|**422** | Unprocessable Entity. |  -  |
+|**429** | Too Many Requests. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **deleteReview**
 > IdResponse deleteReview()
 
@@ -196,6 +265,69 @@ const { status, data } = await apiInstance.deleteReview(
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **deleteReviewComment**
+> HashResponse deleteReviewComment()
+
+This method allows to delete a review comment.  Returns an error if test case review is disabled in the project settings. 
+
+### Example
+
+```typescript
+import {
+    ReviewsApi,
+    Configuration
+} from 'qase-api-client';
+
+const configuration = new Configuration();
+const apiInstance = new ReviewsApi(configuration);
+
+let code: string; //Code of project, where to search entities. (default to undefined)
+let id: number; //Identifier. (default to undefined)
+let hash: string; //Comment hash. (default to undefined)
+
+const { status, data } = await apiInstance.deleteReviewComment(
+    code,
+    id,
+    hash
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **code** | [**string**] | Code of project, where to search entities. | defaults to undefined|
+| **id** | [**number**] | Identifier. | defaults to undefined|
+| **hash** | [**string**] | Comment hash. | defaults to undefined|
+
+
+### Return type
+
+**HashResponse**
+
+### Authorization
+
+[TokenAuth](../README.md#TokenAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | A result. |  -  |
+|**400** | Bad Request. |  -  |
+|**401** | Unauthorized. |  -  |
+|**402** | Payment Required. |  -  |
+|**403** | Forbidden. |  -  |
+|**404** | Not Found. |  -  |
+|**429** | Too Many Requests. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **getReview**
 > ReviewResponse getReview()
 
@@ -247,6 +379,72 @@ const { status, data } = await apiInstance.getReview(
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**200** | A Review. |  -  |
+|**400** | Bad Request. |  -  |
+|**401** | Unauthorized. |  -  |
+|**402** | Payment Required. |  -  |
+|**403** | Forbidden. |  -  |
+|**404** | Not Found. |  -  |
+|**429** | Too Many Requests. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getReviewComments**
+> ReviewCommentListResponse getReviewComments()
+
+This method allows to retrieve the comments of a specific review, newest first. Deleted comments are not returned. 
+
+### Example
+
+```typescript
+import {
+    ReviewsApi,
+    Configuration
+} from 'qase-api-client';
+
+const configuration = new Configuration();
+const apiInstance = new ReviewsApi(configuration);
+
+let code: string; //Code of project, where to search entities. (default to undefined)
+let id: number; //Identifier. (default to undefined)
+let limit: number; //A number of entities in result set. (optional) (default to 10)
+let offset: number; //How many entities should be skipped. (optional) (default to 0)
+
+const { status, data } = await apiInstance.getReviewComments(
+    code,
+    id,
+    limit,
+    offset
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **code** | [**string**] | Code of project, where to search entities. | defaults to undefined|
+| **id** | [**number**] | Identifier. | defaults to undefined|
+| **limit** | [**number**] | A number of entities in result set. | (optional) defaults to 10|
+| **offset** | [**number**] | How many entities should be skipped. | (optional) defaults to 0|
+
+
+### Return type
+
+**ReviewCommentListResponse**
+
+### Authorization
+
+[TokenAuth](../README.md#TokenAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | A list of review comments. |  -  |
 |**400** | Bad Request. |  -  |
 |**401** | Unauthorized. |  -  |
 |**402** | Payment Required. |  -  |
@@ -392,6 +590,74 @@ const { status, data } = await apiInstance.updateReview(
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**200** | A result. |  -  |
+|**400** | Bad Request. |  -  |
+|**401** | Unauthorized. |  -  |
+|**402** | Payment Required. |  -  |
+|**403** | Forbidden. |  -  |
+|**404** | Not Found. |  -  |
+|**422** | Unprocessable Entity. |  -  |
+|**429** | Too Many Requests. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **updateReviewComment**
+> ReviewCommentResponse updateReviewComment(reviewCommentUpdate)
+
+This method allows to update the content and/or the attachments of a review comment. Fields that are not sent keep their current values.  Returns an error if test case review is disabled in the project settings, or if an attachment hash does not exist or belongs to another project. 
+
+### Example
+
+```typescript
+import {
+    ReviewsApi,
+    Configuration,
+    ReviewCommentUpdate
+} from 'qase-api-client';
+
+const configuration = new Configuration();
+const apiInstance = new ReviewsApi(configuration);
+
+let code: string; //Code of project, where to search entities. (default to undefined)
+let id: number; //Identifier. (default to undefined)
+let hash: string; //Comment hash. (default to undefined)
+let reviewCommentUpdate: ReviewCommentUpdate; //
+
+const { status, data } = await apiInstance.updateReviewComment(
+    code,
+    id,
+    hash,
+    reviewCommentUpdate
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **reviewCommentUpdate** | **ReviewCommentUpdate**|  | |
+| **code** | [**string**] | Code of project, where to search entities. | defaults to undefined|
+| **id** | [**number**] | Identifier. | defaults to undefined|
+| **hash** | [**string**] | Comment hash. | defaults to undefined|
+
+
+### Return type
+
+**ReviewCommentResponse**
+
+### Authorization
+
+[TokenAuth](../README.md#TokenAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | A review comment. |  -  |
 |**400** | Bad Request. |  -  |
 |**401** | Unauthorized. |  -  |
 |**402** | Payment Required. |  -  |
