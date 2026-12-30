@@ -20,11 +20,21 @@ import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObj
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError } from '../base';
 // @ts-ignore
+import { HashResponse } from '../model';
+// @ts-ignore
 import { IdResponse } from '../model';
 // @ts-ignore
 import { ReviewBulk } from '../model';
 // @ts-ignore
 import { ReviewBulkResponse } from '../model';
+// @ts-ignore
+import { ReviewCommentCreate } from '../model';
+// @ts-ignore
+import { ReviewCommentListResponse } from '../model';
+// @ts-ignore
+import { ReviewCommentResponse } from '../model';
+// @ts-ignore
+import { ReviewCommentUpdate } from '../model';
 // @ts-ignore
 import { ReviewCreate } from '../model';
 // @ts-ignore
@@ -126,6 +136,53 @@ export const ReviewsApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * This method allows to add a comment to a review.  Returns an error if test case review is disabled in the project settings, if the review is not open, or if an attachment hash does not exist or belongs to another project. 
+         * @summary Create a new review comment
+         * @param {string} code Code of project, where to search entities.
+         * @param {number} id Identifier.
+         * @param {ReviewCommentCreate} reviewCommentCreate 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createReviewComment: async (code: string, id: number, reviewCommentCreate: ReviewCommentCreate, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'code' is not null or undefined
+            assertParamExists('createReviewComment', 'code', code)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('createReviewComment', 'id', id)
+            // verify required parameter 'reviewCommentCreate' is not null or undefined
+            assertParamExists('createReviewComment', 'reviewCommentCreate', reviewCommentCreate)
+            const localVarPath = `/review/{code}/{id}/comment`
+                .replace(`{${"code"}}`, encodeURIComponent(String(code)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication TokenAuth required
+            await setApiKeyToObject(localVarHeaderParameter, "Token", configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(reviewCommentCreate, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * This method allows to delete a review. Merged reviews cannot be deleted.  Returns an error if test case review is disabled in the project settings. 
          * @summary Delete review
          * @param {string} code Code of project, where to search entities.
@@ -141,6 +198,51 @@ export const ReviewsApiAxiosParamCreator = function (configuration?: Configurati
             const localVarPath = `/review/{code}/{id}`
                 .replace(`{${"code"}}`, encodeURIComponent(String(code)))
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication TokenAuth required
+            await setApiKeyToObject(localVarHeaderParameter, "Token", configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * This method allows to delete a review comment.  Returns an error if test case review is disabled in the project settings. 
+         * @summary Delete review comment
+         * @param {string} code Code of project, where to search entities.
+         * @param {number} id Identifier.
+         * @param {string} hash Comment hash.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteReviewComment: async (code: string, id: number, hash: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'code' is not null or undefined
+            assertParamExists('deleteReviewComment', 'code', code)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('deleteReviewComment', 'id', id)
+            // verify required parameter 'hash' is not null or undefined
+            assertParamExists('deleteReviewComment', 'hash', hash)
+            const localVarPath = `/review/{code}/{id}/comment/{hash}`
+                .replace(`{${"code"}}`, encodeURIComponent(String(code)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)))
+                .replace(`{${"hash"}}`, encodeURIComponent(String(hash)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -195,6 +297,57 @@ export const ReviewsApiAxiosParamCreator = function (configuration?: Configurati
 
             // authentication TokenAuth required
             await setApiKeyToObject(localVarHeaderParameter, "Token", configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * This method allows to retrieve the comments of a specific review, newest first. Deleted comments are not returned. 
+         * @summary Get all review comments
+         * @param {string} code Code of project, where to search entities.
+         * @param {number} id Identifier.
+         * @param {number} [limit] A number of entities in result set.
+         * @param {number} [offset] How many entities should be skipped.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getReviewComments: async (code: string, id: number, limit?: number, offset?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'code' is not null or undefined
+            assertParamExists('getReviewComments', 'code', code)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getReviewComments', 'id', id)
+            const localVarPath = `/review/{code}/{id}/comment`
+                .replace(`{${"code"}}`, encodeURIComponent(String(code)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication TokenAuth required
+            await setApiKeyToObject(localVarHeaderParameter, "Token", configuration)
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
+
+            if (offset !== undefined) {
+                localVarQueryParameter['offset'] = offset;
+            }
 
 
     
@@ -331,6 +484,57 @@ export const ReviewsApiAxiosParamCreator = function (configuration?: Configurati
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * This method allows to update the content and/or the attachments of a review comment. Fields that are not sent keep their current values.  Returns an error if test case review is disabled in the project settings, or if an attachment hash does not exist or belongs to another project. 
+         * @summary Update review comment
+         * @param {string} code Code of project, where to search entities.
+         * @param {number} id Identifier.
+         * @param {string} hash Comment hash.
+         * @param {ReviewCommentUpdate} reviewCommentUpdate 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateReviewComment: async (code: string, id: number, hash: string, reviewCommentUpdate: ReviewCommentUpdate, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'code' is not null or undefined
+            assertParamExists('updateReviewComment', 'code', code)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('updateReviewComment', 'id', id)
+            // verify required parameter 'hash' is not null or undefined
+            assertParamExists('updateReviewComment', 'hash', hash)
+            // verify required parameter 'reviewCommentUpdate' is not null or undefined
+            assertParamExists('updateReviewComment', 'reviewCommentUpdate', reviewCommentUpdate)
+            const localVarPath = `/review/{code}/{id}/comment/{hash}`
+                .replace(`{${"code"}}`, encodeURIComponent(String(code)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)))
+                .replace(`{${"hash"}}`, encodeURIComponent(String(hash)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication TokenAuth required
+            await setApiKeyToObject(localVarHeaderParameter, "Token", configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(reviewCommentUpdate, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -366,6 +570,19 @@ export const ReviewsApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
+         * This method allows to add a comment to a review.  Returns an error if test case review is disabled in the project settings, if the review is not open, or if an attachment hash does not exist or belongs to another project. 
+         * @summary Create a new review comment
+         * @param {string} code Code of project, where to search entities.
+         * @param {number} id Identifier.
+         * @param {ReviewCommentCreate} reviewCommentCreate 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async createReviewComment(code: string, id: number, reviewCommentCreate: ReviewCommentCreate, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReviewCommentResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createReviewComment(code, id, reviewCommentCreate, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
          * This method allows to delete a review. Merged reviews cannot be deleted.  Returns an error if test case review is disabled in the project settings. 
          * @summary Delete review
          * @param {string} code Code of project, where to search entities.
@@ -378,6 +595,19 @@ export const ReviewsApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
+         * This method allows to delete a review comment.  Returns an error if test case review is disabled in the project settings. 
+         * @summary Delete review comment
+         * @param {string} code Code of project, where to search entities.
+         * @param {number} id Identifier.
+         * @param {string} hash Comment hash.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async deleteReviewComment(code: string, id: number, hash: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<HashResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deleteReviewComment(code, id, hash, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
          * This method allows to retrieve a specific review, including its current approval status per reviewer. 
          * @summary Get a specific review
          * @param {string} code Code of project, where to search entities.
@@ -387,6 +617,20 @@ export const ReviewsApiFp = function(configuration?: Configuration) {
          */
         async getReview(code: string, id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReviewResponse>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getReview(code, id, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * This method allows to retrieve the comments of a specific review, newest first. Deleted comments are not returned. 
+         * @summary Get all review comments
+         * @param {string} code Code of project, where to search entities.
+         * @param {number} id Identifier.
+         * @param {number} [limit] A number of entities in result set.
+         * @param {number} [offset] How many entities should be skipped.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getReviewComments(code: string, id: number, limit?: number, offset?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReviewCommentListResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getReviewComments(code, id, limit, offset, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
@@ -419,6 +663,20 @@ export const ReviewsApiFp = function(configuration?: Configuration) {
          */
         async updateReview(code: string, id: number, reviewUpdate: ReviewUpdate, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<IdResponse>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.updateReview(code, id, reviewUpdate, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * This method allows to update the content and/or the attachments of a review comment. Fields that are not sent keep their current values.  Returns an error if test case review is disabled in the project settings, or if an attachment hash does not exist or belongs to another project. 
+         * @summary Update review comment
+         * @param {string} code Code of project, where to search entities.
+         * @param {number} id Identifier.
+         * @param {string} hash Comment hash.
+         * @param {ReviewCommentUpdate} reviewCommentUpdate 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async updateReviewComment(code: string, id: number, hash: string, reviewCommentUpdate: ReviewCommentUpdate, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReviewCommentResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateReviewComment(code, id, hash, reviewCommentUpdate, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
     }
@@ -454,6 +712,18 @@ export const ReviewsApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.createReview(code, reviewCreate, options).then((request) => request(axios, basePath));
         },
         /**
+         * This method allows to add a comment to a review.  Returns an error if test case review is disabled in the project settings, if the review is not open, or if an attachment hash does not exist or belongs to another project. 
+         * @summary Create a new review comment
+         * @param {string} code Code of project, where to search entities.
+         * @param {number} id Identifier.
+         * @param {ReviewCommentCreate} reviewCommentCreate 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createReviewComment(code: string, id: number, reviewCommentCreate: ReviewCommentCreate, options?: any): AxiosPromise<ReviewCommentResponse> {
+            return localVarFp.createReviewComment(code, id, reviewCommentCreate, options).then((request) => request(axios, basePath));
+        },
+        /**
          * This method allows to delete a review. Merged reviews cannot be deleted.  Returns an error if test case review is disabled in the project settings. 
          * @summary Delete review
          * @param {string} code Code of project, where to search entities.
@@ -465,6 +735,18 @@ export const ReviewsApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.deleteReview(code, id, options).then((request) => request(axios, basePath));
         },
         /**
+         * This method allows to delete a review comment.  Returns an error if test case review is disabled in the project settings. 
+         * @summary Delete review comment
+         * @param {string} code Code of project, where to search entities.
+         * @param {number} id Identifier.
+         * @param {string} hash Comment hash.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteReviewComment(code: string, id: number, hash: string, options?: any): AxiosPromise<HashResponse> {
+            return localVarFp.deleteReviewComment(code, id, hash, options).then((request) => request(axios, basePath));
+        },
+        /**
          * This method allows to retrieve a specific review, including its current approval status per reviewer. 
          * @summary Get a specific review
          * @param {string} code Code of project, where to search entities.
@@ -474,6 +756,19 @@ export const ReviewsApiFactory = function (configuration?: Configuration, basePa
          */
         getReview(code: string, id: number, options?: any): AxiosPromise<ReviewResponse> {
             return localVarFp.getReview(code, id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * This method allows to retrieve the comments of a specific review, newest first. Deleted comments are not returned. 
+         * @summary Get all review comments
+         * @param {string} code Code of project, where to search entities.
+         * @param {number} id Identifier.
+         * @param {number} [limit] A number of entities in result set.
+         * @param {number} [offset] How many entities should be skipped.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getReviewComments(code: string, id: number, limit?: number, offset?: number, options?: any): AxiosPromise<ReviewCommentListResponse> {
+            return localVarFp.getReviewComments(code, id, limit, offset, options).then((request) => request(axios, basePath));
         },
         /**
          * This method allows to retrieve all test case reviews stored in selected project. 
@@ -504,6 +799,19 @@ export const ReviewsApiFactory = function (configuration?: Configuration, basePa
          */
         updateReview(code: string, id: number, reviewUpdate: ReviewUpdate, options?: any): AxiosPromise<IdResponse> {
             return localVarFp.updateReview(code, id, reviewUpdate, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * This method allows to update the content and/or the attachments of a review comment. Fields that are not sent keep their current values.  Returns an error if test case review is disabled in the project settings, or if an attachment hash does not exist or belongs to another project. 
+         * @summary Update review comment
+         * @param {string} code Code of project, where to search entities.
+         * @param {number} id Identifier.
+         * @param {string} hash Comment hash.
+         * @param {ReviewCommentUpdate} reviewCommentUpdate 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateReviewComment(code: string, id: number, hash: string, reviewCommentUpdate: ReviewCommentUpdate, options?: any): AxiosPromise<ReviewCommentResponse> {
+            return localVarFp.updateReviewComment(code, id, hash, reviewCommentUpdate, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -542,6 +850,20 @@ export class ReviewsApi extends BaseAPI {
     }
 
     /**
+     * This method allows to add a comment to a review.  Returns an error if test case review is disabled in the project settings, if the review is not open, or if an attachment hash does not exist or belongs to another project. 
+     * @summary Create a new review comment
+     * @param {string} code Code of project, where to search entities.
+     * @param {number} id Identifier.
+     * @param {ReviewCommentCreate} reviewCommentCreate 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ReviewsApi
+     */
+    public createReviewComment(code: string, id: number, reviewCommentCreate: ReviewCommentCreate, options?: AxiosRequestConfig) {
+        return ReviewsApiFp(this.configuration).createReviewComment(code, id, reviewCommentCreate, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * This method allows to delete a review. Merged reviews cannot be deleted.  Returns an error if test case review is disabled in the project settings. 
      * @summary Delete review
      * @param {string} code Code of project, where to search entities.
@@ -555,6 +877,20 @@ export class ReviewsApi extends BaseAPI {
     }
 
     /**
+     * This method allows to delete a review comment.  Returns an error if test case review is disabled in the project settings. 
+     * @summary Delete review comment
+     * @param {string} code Code of project, where to search entities.
+     * @param {number} id Identifier.
+     * @param {string} hash Comment hash.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ReviewsApi
+     */
+    public deleteReviewComment(code: string, id: number, hash: string, options?: AxiosRequestConfig) {
+        return ReviewsApiFp(this.configuration).deleteReviewComment(code, id, hash, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * This method allows to retrieve a specific review, including its current approval status per reviewer. 
      * @summary Get a specific review
      * @param {string} code Code of project, where to search entities.
@@ -565,6 +901,21 @@ export class ReviewsApi extends BaseAPI {
      */
     public getReview(code: string, id: number, options?: AxiosRequestConfig) {
         return ReviewsApiFp(this.configuration).getReview(code, id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * This method allows to retrieve the comments of a specific review, newest first. Deleted comments are not returned. 
+     * @summary Get all review comments
+     * @param {string} code Code of project, where to search entities.
+     * @param {number} id Identifier.
+     * @param {number} [limit] A number of entities in result set.
+     * @param {number} [offset] How many entities should be skipped.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ReviewsApi
+     */
+    public getReviewComments(code: string, id: number, limit?: number, offset?: number, options?: AxiosRequestConfig) {
+        return ReviewsApiFp(this.configuration).getReviewComments(code, id, limit, offset, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -599,5 +950,20 @@ export class ReviewsApi extends BaseAPI {
      */
     public updateReview(code: string, id: number, reviewUpdate: ReviewUpdate, options?: AxiosRequestConfig) {
         return ReviewsApiFp(this.configuration).updateReview(code, id, reviewUpdate, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * This method allows to update the content and/or the attachments of a review comment. Fields that are not sent keep their current values.  Returns an error if test case review is disabled in the project settings, or if an attachment hash does not exist or belongs to another project. 
+     * @summary Update review comment
+     * @param {string} code Code of project, where to search entities.
+     * @param {number} id Identifier.
+     * @param {string} hash Comment hash.
+     * @param {ReviewCommentUpdate} reviewCommentUpdate 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ReviewsApi
+     */
+    public updateReviewComment(code: string, id: number, hash: string, reviewCommentUpdate: ReviewCommentUpdate, options?: AxiosRequestConfig) {
+        return ReviewsApiFp(this.configuration).updateReviewComment(code, id, hash, reviewCommentUpdate, options).then((request) => request(this.axios, this.basePath));
     }
 }
